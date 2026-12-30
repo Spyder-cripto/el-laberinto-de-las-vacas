@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El laberinto de las vacas</title>
+<meta name="description" content="Dos vacas, un prado lleno de carteles y un establo. Tú solo eliges cuál se mueve: el cartel decide por dónde.">
+<meta name="theme-color" content="#7fd4ff">
+<meta property="og:title" content="El laberinto de las vacas">
+<meta property="og:description" content="Los carteles preguntan por la otra vaca. ¿Sabrás llevarlas al establo?">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://spyder-cripto.github.io/el-laberinto-de-las-vacas/preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2374d162%22%20d%3D%22M0%200h16v16H0z%22%2F%3E%3Cpath%20fill%3D%22%232b1b4d%22%20d%3D%22M3%202h2v2h6V2h2v2h2v3h-2v7H3V7H1V4h2z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M4%205h8v5H4z%22%2F%3E%3Cpath%20fill%3D%22%2333304a%22%20d%3D%22M4%205h3v3H4z%22%2F%3E%3Cpath%20fill%3D%22%23ffb7c6%22%20d%3D%22M4%2010h8v3H4z%22%2F%3E%3Cpath%20fill%3D%22%232b1b4d%22%20d%3D%22M5%206h1v2H5zM10%206h1v2h-1zM6%2011h1v1H6zM9%2011h1v1H9z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Press+Start+2P&display=swap">
+<style>
+:root{--t:#2b1b4d;--rosa:#ff4d8d;--amar:#ffd21a;--verde:#35c759;--azul:#3f74ff;--cian:#18bfd0;--nar:#ff8f1f;--mor:#a855f7;--papel:#fff6dc}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Nunito','Trebuchet MS',sans-serif;font-weight:600;color:var(--t);font-variant-ligatures:none;min-height:100vh;padding:14px 12px 40px;
+  background:linear-gradient(transparent 0 calc(100% - 3px),rgba(255,255,255,.34) 0) 0 0/100% 48px,linear-gradient(160deg,#7fd4ff 0,#a8f0c0 24%,#fff08a 48%,#ffc08a 70%,#ff9fc4 100%) fixed}
+button{font:inherit;font-weight:900;font-variant-ligatures:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+[hidden]{display:none!important}
+header,main{width:min(100%,760px);margin:0 auto}
+.fino{font-size:13px;color:#5b4b80}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+h1{font:400 clamp(12px,3.7vw,26px)/1.3 'Press Start 2P',monospace;display:flex;flex-wrap:wrap;gap:.1em .75em}
+h1 span{display:inline-flex}
+h1 b{font-weight:400;-webkit-text-stroke:.34em var(--t);paint-order:stroke fill}
+.utiles{display:flex;gap:10px;flex:none}
+.px{position:relative;background:var(--f,#fff);margin:3px;box-shadow:0 -3px var(--t),0 3px var(--t),-3px 0 var(--t),3px 0 var(--t);padding:10px 12px}
+.px:not(:disabled):active{transform:translateY(2px)}
+.px.chico{width:38px;height:38px;padding:0;display:grid;place-items:center}
+.ico{width:22px;height:22px;image-rendering:pixelated;display:block}
+.tarjeta{background:#fff;margin:14px 4px 0;padding:12px;box-shadow:0 -4px var(--t),0 4px var(--t),-4px 0 var(--t),4px 0 var(--t)}
+.gana{text-align:center;padding:4px 0 2px}
+.gana h3{font:400 clamp(15px,4.6vw,22px)/1.4 'Press Start 2P',monospace;color:#c2185b}
+.gana p{font-size:17px;font-weight:800;margin:6px 0;line-height:1.35}
+.gana .estrellas{font-size:38px;line-height:1;letter-spacing:4px;color:#ffb300;-webkit-text-stroke:2px var(--t);paint-order:stroke fill}
+.gana .estrellas i{font-style:normal;color:#e6def2}
+.gana .bot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.gana .bot button:first-child{--f:#ffd21a}
+.est{color:#c97a00}
+#niveles h3{font-size:15px;font-weight:900;margin-bottom:6px}
+.grupos{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.grupo{background:var(--c);padding:10px}
+.grupo div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.grupo button{position:relative;height:40px;background:#fff;font-size:16px;font-weight:900;padding:0}
+.grupo button.act{outline:3px solid var(--t);outline-offset:-3px}
+.grupo button.ok{background:var(--k)}
+.grupo button::after{content:attr(data-e);position:absolute;left:0;right:0;bottom:1px;font-size:9px;letter-spacing:1px;line-height:1}
+.grupo button.ok{padding-bottom:9px}
+.como summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+.como summary::-webkit-details-marker{display:none}
+.como summary::before{content:"";border:9px solid transparent;border-left:12px solid var(--rosa);border-right:0;transition:transform .15s}
+.como[open] summary::before{transform:rotate(90deg)}
+.como h2{font-size:20px;font-weight:900;line-height:1.2}
+.como h3{font-size:16px;font-weight:900;margin:18px 0 8px}
+.como p,.como li{line-height:1.42;max-width:78ch}
+.como>p{margin-top:10px}
+.como ol,.como ul{padding-left:22px;display:grid;gap:8px}
+.como [data-ico] .ico{display:inline-block;width:19px;height:19px;vertical-align:-4px;margin-right:5px}
+.demo{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;background:#f4f0ff;padding:12px}
+.lado{flex:1 1 280px}
+#cuento{min-height:4.3em;margin:12px auto 8px;text-align:center;text-wrap:balance}
+.pasos{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#bJugar{--f:#ffd21a;display:block;margin:18px auto 6px;padding:11px 26px;font-size:17px}
+.extra{display:flex;gap:10px;margin-top:14px}
+.extra button{flex:1;min-height:50px;line-height:1.15}
+#bAyuda{--f:#ffd21a;width:auto;padding:0 12px;font-size:15px;white-space:nowrap}
+.papel{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
+.chicos{display:flex;gap:4px;margin-top:8px}
+.chicos button{flex:1 1 0;min-width:0;min-height:44px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:16px;line-height:1.05;background:#f4f0ff}
+.chicos button span{font-size:12px;font-weight:800}
+#bPaso{--f:#9bf0a6}
+.grupo h3 small{font-weight:700;font-size:11.5px;display:block;line-height:1.2}
+.bots{list-style:none}
+
+#bDia{--f:#ffb3d1}#bAzar{--f:#c9b8ff}#bDia.act{outline:3px solid var(--t)}
+.rotulo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.rotulo h2{font-size:18px;font-weight:900;line-height:1.2}
+#cuenta{font-weight:900;font-size:15px;font-variant-numeric:tabular-nums;margin-left:auto}
+.senales{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.senales:empty{display:none}
+.senales span{font-size:13px;font-weight:900;line-height:1.2;padding:3px 8px;background:var(--c,#eee8fb);white-space:nowrap}
+.encargo{margin-top:4px}
+.marco{margin:14px auto 0;width:max-content;max-width:100%;box-shadow:0 -4px var(--t),0 4px var(--t),-4px 0 var(--t),4px 0 var(--t);background:#74d162}
+.prado{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.capa{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.arriba-del-todo{pointer-events:none}
+.carteles{position:absolute;inset:0}
+.casilla{position:absolute;padding:0;display:block;text-align:center;border-radius:0}
+.casilla.luz{outline:3px solid #fff;outline-offset:1px}
+.txt{position:absolute;left:5.5%;right:5.5%;top:4%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*6.55px);line-height:1.06;font-weight:800;color:#2b1b4d;overflow:hidden;letter-spacing:-.01em}
+.txt i{font-style:normal;font-weight:900;background:var(--t);color:#fff;padding:0 .32em;margin-right:.3em;display:inline-block;line-height:1.12}
+.msg{min-height:2.7em;margin:7px 0 0;font-size:15px;line-height:1.3;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center}
+.msg>span{display:block;text-wrap:balance}
+.msg.ficha{font-size:13px}.msg.mal{color:#b3134f}.msg.pista{color:#5a2fb4}
+.msg .si{background:#1fa352;color:#fff;padding:0 .4em}.msg .no{background:#e8354a;color:#fff;padding:0 .4em}
+.msg .px{padding:4px 10px;font-size:14px;margin:4px 6px;--f:#ffd21a}
+.vacas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vacas button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:4px 8px;font-size:16px;line-height:1.1}
+.vacas .cara{width:38px;height:35px;image-rendering:pixelated;flex:none}
+#b0{--f:#e6ecff}#b1{--f:#ffd9b0}
+.vacas .vv{--f:#1fa352;color:#fff}.vacas .rr{--f:#e8354a;color:#fff}
+.chicos button:nth-child(1){background:#f4f0ff}.chicos button:nth-child(2){background:#ffeef4}.chicos button:nth-child(3){background:#fff6cf}
+.foto{flex:1 1 260px;max-width:380px}
+.ley{list-style:none;padding:0!important}.ley li{display:flex;gap:10px;align-items:center}.ley canvas{image-rendering:pixelated;flex:none}
+@media (max-width:560px){.utiles{gap:6px}header{gap:6px;margin-bottom:8px}h1{gap:.1em .6em;min-width:0;font-size:12px}#bAyuda{white-space:normal;width:74px;padding:0 4px;font-size:12px;line-height:1.05}.demo{padding:10px 8px}body{padding:10px 8px 30px}.tarjeta{padding:8px;margin-top:12px}.encargo{margin-top:4px}.rotulo h2{font-size:16px}#cuenta{font-size:14px}.msg{font-size:14px;line-height:1.25;min-height:2.7em;margin-top:5px}.grupos{grid-template-columns:1fr}.marco{margin-top:12px}.senales span{font-size:12px;padding:2px 6px}}
+@media (min-width:900px){header,main{width:min(100%,1040px)}.arriba{display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px}.marco{grid-row:1/3;grid-column:1;margin:4px}.encargo{grid-column:2}#juego{grid-column:2;align-self:start}.msg{font-size:17px}}
+@media (max-width:899px) and (orientation:landscape){.arriba{display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px}.marco{grid-row:1/3;grid-column:1;margin:4px}.encargo{grid-column:2}#juego{grid-column:2;align-self:start}}
+.como p+ul{margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titulo" aria-label="El laberinto de las vacas"></h1>
+  <div class="utiles">
+    <button id="bSon" class="px chico"></button>
+    <button id="bAyuda" class="px chico">¿Cómo se juega?</button>
+  </div>
+</header>
+<main>
+  <div class="arriba">
+    <section class="tarjeta encargo" aria-label="El prado">
+      <div class="rotulo"><h2 id="nombre"></h2><p id="cuenta"></p></div>
+      <div class="senales" id="senales"></div>
+      <p id="msg" class="msg" aria-live="polite"></p>
+    </section>
+    <div class="marco"><div id="prado"></div></div>
+    <section class="tarjeta" id="juego" aria-label="Mandos">
+      <div id="mandos">
+        <div class="vacas" id="vacas"></div>
+        <div class="chicos"><button id="bDes">↶<span>Deshacer</span></button><button id="bRep">⟲<span>Empezar</span></button><button id="bPista">💡<span>Pista</span></button></div>
+      </div>
+      <div id="gana" class="gana" hidden></div>
+    </section>
+  </div>
+  <details class="tarjeta como" id="como">
+    <summary><h2>Cómo se juega</h2></summary>
+    <p>Lola y Canela quieren volver al <b>establo</b>. Tú solo decides <b>cuál de las dos se mueve</b>. Por dónde sale no lo eliges tú: lo decide el cartel que esa vaca está pisando.</p>
+    <h3>Un ejemplo, paso a paso</h3>
+    <div class="demo">
+      <div class="foto"><div id="ejemplo"></div></div>
+      <div class="lado"><p id="cuento" aria-live="polite"></p><div class="pasos"><button id="bPaso" class="px">Siguiente ▶</button></div></div>
+    </div>
+    <h3>Las reglas</h3>
+    <ol>
+      <li><b>Toca una vaca</b> en el prado, o su botón. Contesta la pregunta de <b>su</b> cartel, que casi siempre es sobre <b>la otra vaca</b>.</li>
+      <li>Si la respuesta es <b>SÍ</b>, sale por la flecha verde. Si es <b>NO</b>, por la roja. Cada flecha lleva a la casilla de al lado.</li>
+      <li>Ganas en cuanto <b>una de las dos</b> entra en el establo.</li>
+    </ol>
+    <h3>Los carteles azules</h3>
+    <p>No preguntan: mandan. La vaca obedece al salir y se va por la flecha azul.</p>
+    <ul>
+      <li><b>Cambia el día por la noche.</b> Si ya es de noche, amanece.</li>
+      <li><b>Dale la vuelta al SÍ y al NO.</b> Desde entonces el SÍ sale por el rojo y el NO por el verde. Las flechas lo enseñan. Para deshacerlo hay que volver a obedecer un cartel como ese.</li>
+      <li><b>Ponte el cencerro.</b> Si lo llevaba la otra, se lo quita.</li>
+      <li><b>Cambia de sitio con la otra.</b> No hay flecha: se cruzan y ya está.</li>
+      <li><b>Sal por donde quieras.</b> Aquí sí eliges tú: verde o rojo.</li>
+    </ul>
+    <h3>Para no liarse</h3>
+    <ul>
+      <li>Toca un cartel sin vaca para leerlo entero y ver adónde llevan sus flechas.</li>
+      <li>Fila es de lado a lado y columna, de arriba abajo. Las dos vacas pueden compartir casilla.</li>
+      <li>Conviene pensar <b>hacia atrás</b>: por qué casilla se entra en el establo y dónde tiene que estar entonces la otra vaca.</li>
+      <li>Si os metéis en un sitio sin salida, el juego te avisa y te deja volver atrás.</li>
+    </ul>
+    <h3>Estrellas</h3>
+    <p>Tres si llegas con los menos movimientos posibles, dos si te pasas poco y una si llegas como sea. Con pistas, dos como mucho.</p>
+    <button id="bJugar" class="px">¡A jugar!</button>
+  </details>
+  <section class="tarjeta" id="niveles" aria-label="Prados"></section>
+</main>
+<script>
+/* Reglas del laberinto y resolvedor. Sin dibujo.
+   Nivel: {w, h, s:[lola, canela], c:'casilla casilla …'}; casilla = flor:numero:cartel:verde:rojo | flor:numero:orden:azul | flor:numero:S | X (establo) */
+const Motor = (() => {
+  /* preguntas (salen por el verde o el rojo), órdenes (una sola salida azul), S se cambia de sitio, E elige */
+  const PREG = ['c0', 'c1', 'c2', 'par', 'may', 'fil', 'col', 'jun', 'ord', 'flo', 'ult', 'noc', 'cey', 'ceo', 'ver', 'roj'], ORD = ['N', 'R', 'C'], TIPOS = PREG.concat(ORD, ['S', 'E', 'X']);
+  const T = Object.fromEntries(TIPOS.map((t, i) => [t, i])), V = 1, R = 2, A = 3, CAMBIO = 4, ELIGE = 5;
+  const FLORES = new Set([T.c0, T.c1, T.c2, T.flo]), esOrden = (q) => (q >= T.N && q <= T.C) || q === T.S || q === T.E;
+  const salta = (w, h, p, d) => { const x = p % w, y = Math.floor(p / w); return d === 'U' ? (y ? p - w : -1) : d === 'D' ? (y < h - 1 ? p + w : -1) : d === 'L' ? (x ? p - 1 : -1) : d === 'R' ? (x < w - 1 ? p + 1 : -1) : -1; };
+  function lee(nivel) {
+    const { w, h } = nivel, N = w * h, n = { w, h, N, q: new Int8Array(N), f: new Int8Array(N), num: new Int8Array(N), v: new Int8Array(N).fill(-1), r: new Int8Array(N).fill(-1), dv: [], dr: [], x: -1, s: nivel.s };
+    nivel.c.split(' ').forEach((t, i) => { if (t === 'X') { n.q[i] = T.X; n.x = i; n.f[i] = -1; return; } const [f, num, q, a, b] = t.split(':'); n.f[i] = +f; n.num[i] = +num; n.q[i] = T[q]; n.dv[i] = a; n.dr[i] = b; n.v[i] = salta(w, h, i, a); n.r[i] = salta(w, h, i, b); });
+    n.usa = { noc: false, rev: false, cen: false, ult: false }; for (const q of n.q) { if (q === T.N || q === T.noc) n.usa.noc = true; if (q === T.R) n.usa.rev = true; if (q === T.C || q === T.cey || q === T.ceo) n.usa.cen = true; if (q === T.ult) n.usa.ult = true; }
+    n.ini = junta(n, n.s[0], n.s[1], 0, 0, 0, 0); return n;
+  }
+  /* estado en un número: vaca 0, vaca 1, noche, revés, cencerro (0 nadie, 1 Lola, 2 Canela), última en moverse (0 nadie, 1, 2) */
+  const junta = (n, a, b, noc, rev, cen, ult) => a + n.N * (b + n.N * (noc + 2 * (rev + 2 * (cen + 3 * ult))));
+  const abre = (n, s) => { const a = s % n.N; s = (s - a) / n.N; const b = s % n.N; s = (s - b) / n.N; return { p: [a, b], noc: s & 1, rev: s >> 1 & 1, cen: (s >> 2) % 3, ult: Math.floor((s >> 2) / 3) }; };
+  /* respuesta de la vaca k a su cartel: 1 sí, 0 no, -1 paradoja, -2 no es una pregunta */
+  function responde(n, e, k, hondo) {
+    const yo = e.p[k], o = e.p[1 - k], q = n.q[yo];
+    switch (q) {
+      case T.c0: case T.c1: case T.c2: return n.f[o] === q ? 1 : 0;
+      case T.par: return n.num[o] % 2 ? 0 : 1;
+      case T.may: return n.num[o] > n.num[yo] ? 1 : 0;
+      case T.fil: return Math.floor(o / n.w) === Math.floor(yo / n.w) ? 1 : 0;
+      case T.col: return o % n.w === yo % n.w ? 1 : 0;
+      case T.jun: return o === yo ? 1 : 0;
+      case T.ord: return esOrden(n.q[o]) ? 1 : 0;
+      case T.flo: return FLORES.has(n.q[o]) ? 1 : 0;
+      case T.ult: return e.ult === 2 - k ? 1 : 0;
+      case T.noc: return e.noc;
+      case T.cey: return e.cen === k + 1 ? 1 : 0;
+      case T.ceo: return e.cen === 2 - k ? 1 : 0;
+      case T.ver: case T.roj: { if (hondo) return -1; const c = camino(n, e, 1 - k, 1); return c < 0 ? -1 : c === (q === T.ver ? V : R) ? 1 : 0; }
+      default: return -2;
+    }
+  }
+  /* por dónde saldría la vaca k: verde, rojo, azul, cambio de sitio, elige; -1 paradoja */
+  function camino(n, e, k, hondo) { const q = n.q[e.p[k]]; if (q === T.S) return CAMBIO; if (q === T.E) return ELIGE; if (q >= T.N && q <= T.C) return A; const r = responde(n, e, k, hondo); return r < 0 ? -1 : (r === 1) !== !!e.rev ? V : R; }
+  /* mueve la vaca k; elige: V o R si el cartel deja elegir. Devuelve el estado nuevo o -1 */
+  function mueve(n, s, k, elige) {
+    const e = abre(n, s); if (e.p[0] === n.x || e.p[1] === n.x) return -1; let c = camino(n, e, k, 0); if (c < 0) return -1;
+    if (c === CAMBIO) e.p.reverse(); else { const yo = e.p[k], q = n.q[yo]; if (c === ELIGE) { if (elige !== V && elige !== R) return -1; c = elige; } if (q === T.N) e.noc ^= 1; else if (q === T.R) e.rev ^= 1; else if (q === T.C) e.cen = k + 1; e.p[k] = c === R ? n.r[yo] : n.v[yo]; }
+    return junta(n, e.p[0], e.p[1], e.noc, e.rev, e.cen, n.usa.ult ? k + 1 : 0);
+  }
+  const gana = (n, s) => { const a = s % n.N, b = Math.floor(s / n.N) % n.N; return a === n.x || b === n.x; };
+  /* jugadas posibles: {k, elige} */
+  const jugadas = (n, s) => { const a = s % n.N, b = Math.floor(s / n.N) % n.N, o = []; [a, b].forEach((p, k) => { if (n.q[p] === T.E) o.push({ k, elige: V }, { k, elige: R }); else o.push({ k, elige: 0 }); }); return o; };
+  /* explora desde «ini»: distancia a la meta de cada estado alcanzable (−1 = sin salida). null si aparece una paradoja */
+  function mapa(n, ini = n.ini) {
+    const ord = [ini], id = new Map([[ini, 0]]), suc = [], pre = [[]], metas = [];
+    for (let i = 0; i < ord.length; i++) { const s = ord[i]; if (gana(n, s)) { metas.push(i); suc.push([]); continue; } const l = []; for (const j of jugadas(n, s)) { const t = mueve(n, s, j.k, j.elige); if (t < 0) return null; let u = id.get(t); if (u === undefined) { u = ord.length; id.set(t, u); ord.push(t); pre.push([]); } l.push(u); pre[u].push(i); } suc.push(l); }
+    const d = new Int32Array(ord.length).fill(-1), cola = metas.slice(); for (const m of metas) d[m] = 0; for (let i = 0; i < cola.length; i++) for (const p of pre[cola[i]]) if (d[p] < 0) { d[p] = d[cola[i]] + 1; cola.push(p); }
+    return { ord, id, suc, pre, d };
+  }
+  const siguiente = (n, m, s) => { const i = m.id.get(s); if (i === undefined || m.d[i] < 1) return null; const js = jugadas(n, s), l = m.suc[i]; for (let k = 0; k < l.length; k++) if (m.d[l[k]] === m.d[i] - 1) return js[k]; return null; };
+  function resuelve(n) { const m = mapa(n); if (!m || m.d[0] < 0) return null; const o = []; let s = n.ini; while (!gana(n, s)) { const j = siguiente(n, m, s); o.push(j); s = mueve(n, s, j.k, j.elige); } return o; }
+  return { T, TIPOS, PREG, ORD, V, R, A, CAMBIO, ELIGE, esOrden, lee, abre, junta, responde, camino, mueve, gana, jugadas, mapa, siguiente, resuelve, salta };
+})();
+if (typeof module !== 'undefined') module.exports = Motor;
+</script>
+<script>
+/* Lo que dicen los carteles y cómo lo explica la vaca. */
+const Textos = (() => {
+  const T = Motor.T, VACA = ['Lola', 'Canela'], FLOR = ['rojas', 'amarillas', 'azules'];
+  const CARTEL = { c0: '¿Pisa la otra flores rojas?', c1: '¿Pisa la otra flores amarillas?', c2: '¿Pisa la otra flores azules?', par: '¿La otra está en un número par?', may: '¿Tiene la otra un número mayor?', fil: '¿Está la otra en mi misma fila?', col: '¿Está la otra en mi columna?', jun: '¿Estamos las dos aquí?',
+    ord: '¿La otra tiene un cartel azul?', flo: '¿El cartel de la otra dice «flores»?', ult: '¿Fue la otra la última en moverse?', noc: '¿Es de noche?', cey: '¿Llevo yo el cencerro?', ceo: '¿Lleva la otra el cencerro?', ver: 'Si moviera la otra, ¿saldría por el verde?', roj: 'Si moviera la otra, ¿saldría por el rojo?',
+    N: 'Cambia el día por la noche', R: 'Dale la vuelta al SÍ y al NO', C: 'Ponte el cencerro', S: 'Cambia de sitio con la otra', E: 'Sal por donde quieras' };
+  const cartel = (q) => CARTEL[Motor.TIPOS[q]], frase = (q, b) => cartel(q) + '';
+  const SALE = { 1: 'saldría por el verde', 2: 'saldría por el rojo', 3: 'saldría por el azul', 4: 'cambiaría de sitio', 5: 'podría elegir' };
+  /* por qué contesta eso */
+  function porque(n, e, k) {
+    const o = e.p[1 - k], yo = e.p[k], O = VACA[1 - k], q = n.q[yo], lleva = e.cen ? 'Lo lleva ' + VACA[e.cen - 1] : 'No lo lleva nadie';
+    switch (q) {
+      case T.c0: case T.c1: case T.c2: return O + ' pisa flores ' + FLOR[n.f[o]];
+      case T.par: return O + ' está en el ' + n.num[o];
+      case T.may: return O + ' está en el ' + n.num[o] + ' y yo en el ' + n.num[yo];
+      case T.fil: return o === yo ? 'Estamos en la misma casilla' : Math.floor(o / n.w) === Math.floor(yo / n.w) ? 'Estamos en la misma fila' : 'Estamos en filas distintas';
+      case T.col: return o === yo ? 'Estamos en la misma casilla' : o % n.w === yo % n.w ? 'Estamos en la misma columna' : 'Estamos en columnas distintas';
+      case T.jun: return O + ' está en el ' + n.num[o] + ' y yo en el ' + n.num[yo];
+      case T.ord: return 'El cartel de ' + O + ' es ' + (Motor.esOrden(n.q[o]) ? 'azul' : 'una pregunta');
+      case T.flo: return 'El de ' + O + (Motor.responde(n, e, k, 0) ? ' sí' : ' no') + ' la dice';
+      case T.ult: return e.ult ? 'La última fue ' + VACA[e.ult - 1] : 'Aún no se ha movido ninguna';
+      case T.noc: return e.noc ? 'Es de noche' : 'Es de día';
+      case T.cey: case T.ceo: return lleva;
+      case T.ver: case T.roj: return O + ' ' + SALE[Motor.camino(n, e, 1 - k, 1)];
+    }
+    return '';
+  }
+  const HECHO = { N: (e) => (e.noc ? 'Se hace de día.' : 'Se hace de noche.'), R: (e) => (e.rev ? 'El SÍ y el NO vuelven a su sitio.' : 'Ahora el SÍ va por el rojo y el NO por el verde.'), C: () => 'Se pone el cencerro.', S: () => 'Se cambian de sitio.', E: () => 'Elige camino.' };
+  /* frase completa de un movimiento, a partir del estado de antes */
+  function cuenta(n, s, k) {
+    const e = Motor.abre(n, s), q = n.q[e.p[k]], id = Motor.TIPOS[q], quien = '<b class="v' + k + '">' + VACA[k] + '</b>'; if (HECHO[id]) return quien + ' obedece. ' + HECHO[id](e);
+    const r = Motor.responde(n, e, k, 0); return quien + ' lee: «' + cartel(q) + '» ' + porque(n, e, k) + ': <b class="' + ((r === 1) !== !!e.rev ? 'si' : 'no') + '">' + (r ? 'SÍ' : 'NO') + '</b>';
+  }
+  function ficha(n, p, reves) {
+    const q = n.q[p]; if (q === T.X) return '<b>El establo.</b> Gana la primera vaca que entre.'; const a = '<b>Cartel ' + n.num[p] + '</b>: «' + cartel(q) + '» ', va = (c) => (c === n.x ? 'el establo' : 'el ' + n.num[c]), al = (c) => (c === n.x ? 'al establo' : 'al ' + n.num[c]);
+    if (q === T.S) return a; if (q >= T.N && q <= T.C) return a + 'Después, por el azul ' + al(n.v[p]) + '.'; return a + (reves && q !== T.E ? 'Verde (NO): ' : q === T.E ? 'Verde: ' : 'Verde (SÍ): ') + va(n.v[p]) + '. ' + (reves && q !== T.E ? 'Rojo (SÍ): ' : q === T.E ? 'Rojo: ' : 'Rojo (NO): ') + va(n.r[p]) + '.';
+  }
+  return { VACA, FLOR, CARTEL, cartel, porque, cuenta, ficha };
+})();
+if (typeof module !== 'undefined') module.exports = Textos;
+</script>
+<script>
+/* Lo escribe elegir.js. */
+const NIVELES = { ejemplo: {"w":2,"h":3,"s":[3,2],"par":4,"c":"0:3:c0:R:D X 1:5:c1:U:D 1:1:c1:D:L 0:2:c0:U:R 1:4:c1:L:U"},
+  grupos: [
+    { nombre: "Terneras", lema: "Flores y números", fondo: '#ffd3e2', tono: '#fff0a8', niveles: [
+      {"nombre":"Buenos días, vacas","nota":"Toca una vaca. Contestará a su cartel y saldrá por el verde (SÍ) o por el rojo (NO).","w":2,"h":3,"s":[5,0],"par":4,"c":"0:2:c1:R:D 0:5:c1:L:D 1:1:c0:R:U 0:3:c1:D:U X 1:4:c0:U:L"},
+      {"nombre":"La primera duda","w":2,"h":3,"s":[2,0],"par":5,"c":"0:2:c1:R:D 0:4:c0:D:L 1:1:c1:U:R 0:5:c1:D:U X 1:3:c0:L:U"},
+      {"nombre":"Tres colores","w":3,"h":3,"s":[6,3],"par":6,"c":"2:2:c1:D:R 0:6:c0:L:R 2:7:c2:D:L 0:5:c0:D:R 0:8:c0:U:L 0:4:c1:U:L 2:1:c2:R:U X 1:3:c2:U:L"},
+      {"nombre":"Amapolas y margaritas","w":3,"h":3,"s":[5,4],"par":8,"c":"2:7:c2:R:D 2:5:c1:D:L 1:2:c0:L:D 0:8:c2:R:U 2:4:c1:D:L 2:6:c0:L:U X 2:1:c0:L:R 0:3:c2:L:U"},
+      {"nombre":"Pares y nones","w":3,"h":3,"s":[0,3],"par":9,"c":"0:6:c2:R:D 1:2:c2:L:D 2:8:c1:L:D 1:3:c1:U:R 2:4:par:L:R 1:5:c0:D:U 0:1:c0:R:U X 0:7:c1:L:U"},
+      {"nombre":"Vueltas al prado","w":3,"h":3,"s":[0,1],"par":11,"c":"0:1:c1:D:R 2:2:c0:D:R 0:6:c0:D:L 2:3:par:U:D 0:7:c2:L:U 1:8:par:U:L 1:5:par:R:U X 2:4:c2:L:U"}
+    ] },
+    { nombre: "Vacas listas", lema: "Sitio, turno y luna", fondo: '#ffe3a8', tono: '#c9f5b8', niveles: [
+      {"nombre":"Filas y números","nota":"Fila es de lado a lado. «Mayor» compara los números de los dos carteles.","w":3,"h":3,"s":[1,5],"par":10,"c":"0:1:jun:R:D 2:6:fil:D:R 1:3:c2:D:L 2:4:may:R:U 0:2:par:L:R 1:5:c0:D:U 1:8:c2:R:U X 2:7:par:U:L"},
+      {"nombre":"La mayor manda","w":3,"h":3,"s":[3,5],"par":12,"c":"1:4:c1:R:D 0:5:par:L:R 1:6:may:D:L 1:7:fil:U:D X 1:3:c0:U:D 0:8:c1:R:U 2:2:may:R:U 0:1:c0:L:U"},
+      {"nombre":"¿Quién se movió?","nota":"Ojo: un cartel pregunta quién se movió la última vez. Arriba lo tienes apuntado.","w":3,"h":4,"s":[8,1],"par":12,"c":"2:10:fil:D:R 0:2:c0:L:R 0:7:ult:D:L 0:5:c1:U:D 1:6:fil:D:R 1:4:may:U:L 1:3:may:U:R 2:1:col:R:U 0:9:col:D:L 2:8:c1:R:U X 0:11:col:U:L"},
+      {"nombre":"La luna y el establo","nota":"El cartel azul no pregunta: manda. Cambia el día por la noche.","w":3,"h":4,"s":[11,4],"par":13,"c":"0:5:c1:D:R 0:8:c2:D:R 0:2:c0:D:L 1:11:c1:U:D 1:7:par:R:L 2:6:fil:D:L 2:10:c2:U:D 2:3:c0:R:L 1:1:noc:D:U 1:9:N:U X 2:4:c0:L:U"},
+      {"nombre":"Después de ti","w":3,"h":4,"s":[3,5],"par":15,"c":"1:10:c2:D:R 2:3:ult:R:L 1:6:col:L:D 2:9:par:D:U 0:5:ult:L:U 2:1:col:D:U 0:2:par:R:D 2:11:c2:R:U 0:4:c0:D:L 2:8:jun:R:U X 0:7:may:L:U"},
+      {"nombre":"Noche de ronda","w":3,"h":4,"s":[5,2],"par":16,"c":"0:2:col:D:R 0:8:c0:R:L 1:7:may:L:D 1:9:N:U X 0:1:col:D:L 2:6:c1:U:D 1:10:noc:D:L 0:4:noc:L:D 2:3:c1:U:R 1:5:may:R:L 0:11:par:L:U"}
+    ] },
+    { nombre: "Vacas sabias", lema: "Órdenes que lo cambian todo", fondo: '#c6ecff', tono: '#ffe0b8', niveles: [
+      {"nombre":"El cencerro","nota":"Solo hay un cencerro: si se lo pone una, la otra se queda sin él.","w":3,"h":4,"s":[6,0],"par":14,"c":"2:7:c0:R:D 0:5:col:R:L 2:10:C:L 0:6:c1:D:R 2:9:par:D:L 2:8:jun:D:U 0:11:c2:D:R 1:1:par:U:R 2:3:par:U:D 1:2:cey:R:U X 0:4:fil:L:U"},
+      {"nombre":"El mundo al revés","nota":"Un cartel azul le da la vuelta al SÍ y al NO. Mira las flechas: cambian.","w":3,"h":4,"s":[6,1],"par":15,"c":"2:6:c2:D:R 1:4:may:R:L 1:9:may:L:D 0:2:c2:D:R 0:3:col:D:U 0:8:c2:D:U 1:5:R:U 0:10:c0:U:R 2:7:flo:L:D 0:1:c1:R:U X 2:11:c1:U:L"},
+      {"nombre":"Por donde quieras","nota":"En el cartel azul de elegir, el camino lo decides tú.","w":3,"h":4,"s":[11,2],"par":16,"c":"1:3:may:D:R 1:2:E:L:D 2:10:c2:L:D 2:8:par:D:U 0:7:par:D:R 2:5:may:D:U 0:1:col:U:D 0:4:fil:R:L 2:6:c0:L:U 0:11:col:R:U X 2:9:R:U"},
+      {"nombre":"Cambio de sitio","nota":"Al obedecer ese cartel azul, las vacas se cruzan. El cencerro se va con quien lo lleva.","w":3,"h":4,"s":[9,0],"par":17,"c":"2:11:c2:D:R 1:8:ceo:R:D 1:1:C:D 0:9:c1:D:U 0:10:c0:D:R 2:4:may:U:L 0:7:c1:U:D 1:3:ceo:R:L X 0:2:par:R:U 0:5:c1:R:L 1:6:S"},
+      {"nombre":"Tolón, tolón","w":3,"h":4,"s":[9,8],"par":18,"c":"0:3:c0:D:R 2:4:par:L:R 0:1:c1:D:L 1:7:fil:D:U 2:8:ceo:L:D 1:11:fil:U:L 0:10:par:D:U 2:9:may:R:U 1:5:fil:D:U 1:6:col:R:U X 0:2:C:U"},
+      {"nombre":"Flores del revés","w":3,"h":4,"s":[11,1],"par":19,"c":"1:3:flo:R:D 0:2:c1:L:R 2:7:R:L 1:6:flo:D:U 2:1:c0:R:D 0:10:may:L:D 0:11:fil:R:U 1:4:par:L:U 1:9:c1:U:D 1:5:may:R:U X 1:8:jun:L:U"}
+    ] },
+    { nombre: "Vacas filósofas", lema: "¿Y qué haría la otra?", fondo: '#dccbff', tono: '#ffd0e4', niveles: [
+      {"nombre":"Si yo fuera tú","nota":"Un cartel pregunta qué haría la otra vaca si la movieras ahora. Léelo despacio.","w":3,"h":4,"s":[6,7],"par":17,"c":"0:4:may:R:D 1:1:ver:L:R 2:10:c1:D:L 1:11:c2:D:U 1:6:par:R:D 2:5:par:L:U 2:2:c1:D:U 2:3:c2:R:U 0:8:c2:D:L 2:9:c0:R:U X 0:7:jun:L:U"},
+      {"nombre":"Lo que haría Canela","w":3,"h":4,"s":[11,0],"par":19,"c":"0:6:c0:D:R 0:11:fil:R:L X 1:1:c0:U:R 1:7:col:U:R 2:10:c2:L:D 2:8:col:U:R 0:3:par:D:L 1:9:c1:D:U 2:4:ver:U:R 1:2:par:R:L 0:5:par:L:U"},
+      {"nombre":"La duda de Lola","w":3,"h":4,"s":[0,3],"par":21,"c":"2:3:c1:R:D 2:11:par:L:R 0:7:c2:D:L 0:8:may:D:R 1:6:may:R:L 2:4:c0:L:U 0:5:c2:D:R 2:2:c2:R:U 0:10:c0:L:D 0:9:ver:R:U X 2:1:may:U:L"},
+      {"nombre":"Luna del revés","w":3,"h":5,"s":[5,12],"par":23,"c":"0:1:N:R 2:8:col:R:L 1:2:c0:L:D 2:12:c2:D:R 1:3:par:L:R 2:4:c0:L:U 0:5:c2:D:U X 2:14:c1:U:D 2:13:col:D:U 2:10:ver:D:U 1:7:R:L 0:6:noc:R:U 2:9:c0:R:L 1:11:c1:U:L"},
+      {"nombre":"Cencerro y espejo","w":3,"h":5,"s":[2,4],"par":27,"c":"0:2:c2:D:R 1:10:par:L:R 1:5:may:D:L 2:8:roj:R:D 2:11:C:U 2:3:col:D:U 0:9:c0:U:R 1:1:ceo:D:R 1:4:c2:L:U 0:7:ult:U:R 1:6:R:R 0:12:fil:D:U X 2:13:cey:U:L 2:14:par:U:L"},
+      {"nombre":"La gran vaquería","w":3,"h":5,"s":[7,6],"par":30,"c":"1:3:N:R 0:2:may:R:L X 1:5:ver:R:D 2:12:noc:U:R 1:1:c0:D:L 0:4:c1:U:R 0:14:flo:R:D 1:8:c1:L:U 2:6:c0:U:D 1:10:col:D:L 1:9:R:U 1:11:c2:R:U 1:7:par:L:R 0:13:c0:U:L"}
+    ] }
+  ],
+  extra: [
+    {"w":3,"h":3,"s":[4,1],"c":"0:2:par:R:D 1:1:c0:R:L 2:5:c0:L:D 2:4:col:D:U 1:6:may:L:D 2:8:fil:U:D X 0:3:c1:U:R 1:7:c1:U:L","par":15},
+    {"w":3,"h":4,"s":[9,5],"c":"0:2:par:R:D 2:6:N:L X 2:5:may:U:D 2:3:noc:D:R 0:9:noc:U:D 0:10:par:U:R 0:11:c1:D:U 2:1:c2:U:D 2:8:c0:R:U 2:7:c2:R:L 1:4:c0:U:L","par":18},
+    {"w":3,"h":4,"s":[1,2],"c":"2:11:C:D 1:7:may:L:R 1:4:may:D:L 0:10:ceo:D:R 0:3:c0:R:L 0:1:par:L:D 2:5:jun:R:D 2:8:par:R:L 1:6:c1:L:U 1:2:cey:R:U 2:9:c0:R:U X","par":21},
+    {"w":3,"h":4,"s":[1,5],"c":"2:2:c1:D:R 1:1:flo:L:R 2:6:may:L:D 1:7:c1:U:D 1:3:c2:U:D 0:5:may:L:U X 1:11:c1:U:R 2:9:par:U:D 2:10:ord:R:U 0:8:R:U 0:4:c2:L:U","par":22},
+    {"w":3,"h":4,"s":[2,0],"c":"2:8:par:D:R 0:1:fil:D:L 2:3:fil:L:D 2:2:c0:U:D 2:5:roj:R:L 0:6:c0:L:U 0:7:par:R:D 2:11:c2:R:D 1:10:ver:U:L 1:9:c2:R:U 0:4:fil:R:L X","par":24},
+    {"w":3,"h":3,"s":[7,0],"c":"1:4:c2:D:R 1:7:may:D:R 2:2:c0:D:L 2:6:fil:U:D X 2:1:c1:U:D 0:8:c2:R:U 2:3:c1:R:L 1:5:c1:L:U","par":15},
+    {"w":3,"h":4,"s":[1,8],"c":"2:7:c1:D:R 0:1:c2:R:D 1:3:fil:D:L 1:2:col:D:U 0:5:c1:U:L X 0:6:par:U:D 1:10:fil:D:U 0:9:fil:L:D 2:4:par:R:U 0:11:c2:R:L 2:8:ult:L:U","par":18},
+    {"w":3,"h":4,"s":[2,11],"c":"0:8:ord:R:D 2:7:c2:R:L 0:10:c0:D:L 2:9:ceo:D:U 1:2:C:U 1:11:c2:D:L 0:3:ceo:R:D 1:6:c1:R:U 2:4:par:D:U X 2:5:S 1:1:c2:L:U","par":20},
+    {"w":3,"h":4,"s":[8,10],"c":"1:6:E:D:R 1:11:par:L:D 1:8:may:L:D X 0:7:may:R:D 1:10:c0:D:U 2:3:R:R 1:2:par:R:U 1:5:c0:D:L 2:1:c1:R:U 0:9:may:L:R 1:4:par:U:L","par":21},
+    {"w":3,"h":4,"s":[8,6],"c":"X 0:2:c2:L:R 1:6:may:D:L 0:1:c1:R:D 2:9:fil:U:L 1:7:c1:U:D 0:5:may:R:U 1:8:c0:D:L 2:10:col:U:D 2:4:col:U:R 0:11:ult:R:U 0:3:c1:L:U","par":18},
+    {"w":3,"h":4,"s":[3,5],"c":"0:9:c2:D:R 1:3:c2:L:D X 2:10:par:D:U 2:2:flo:R:U 0:4:ord:U:D 1:1:c1:R:U 0:6:c2:D:R 2:8:R:D 2:7:col:U:R 0:11:c0:R:L 2:5:c0:L:U","par":22},
+    {"w":3,"h":4,"s":[3,6],"c":"2:3:may:R:D 2:6:c1:D:R 2:7:c1:D:L 1:8:par:U:R 1:11:c2:L:D 0:1:R:L 1:9:c2:R:U 2:2:c0:D:L 1:5:par:L:U 1:10:E:R:U 2:4:c0:L:R X","par":21},
+    {"w":3,"h":4,"s":[11,10],"c":"X 0:9:fil:D:R 2:4:may:D:L 2:1:col:U:R 1:11:fil:U:L 1:6:c1:L:U 0:8:ult:R:D 0:2:col:R:L 2:3:par:D:U 2:7:jun:R:U 1:10:c1:L:U 2:5:may:L:U","par":18},
+    {"w":3,"h":4,"s":[1,7],"c":"2:8:c1:D:R 1:3:par:R:L 2:1:c2:L:D 2:6:may:R:D 2:2:fil:R:U 0:7:c1:U:D 1:9:may:D:U 2:10:may:D:R 0:5:c2:U:L 1:11:c2:R:U 1:4:ver:R:L X","par":24},
+    {"w":3,"h":4,"s":[0,11],"c":"0:1:c2:R:D 0:9:c0:D:L 2:3:jun:D:L 0:4:c2:D:U X 0:6:N:D 1:10:noc:U:R 0:7:c2:D:R 2:2:c1:U:D 0:5:c0:R:U 2:11:c1:L:U 1:8:fil:L:U","par":18},
+    {"w":3,"h":4,"s":[9,2],"c":"1:6:c0:D:R 0:8:c0:R:L 2:4:c1:D:L 2:3:may:U:R 1:10:col:R:L 0:1:c2:D:L X 0:7:c2:U:R 2:2:par:L:D 2:11:ver:U:R 0:9:par:L:R 1:5:c1:U:L","par":24},
+    {"w":3,"h":4,"s":[4,8],"c":"1:8:c1:D:R 1:9:may:R:L 0:2:c2:D:L 0:10:ult:D:U 0:3:ult:U:D 2:6:par:D:U 2:11:c2:D:U 0:5:c1:U:D 1:1:col:U:D X 0:7:c0:U:R 0:4:par:L:U","par":18},
+    {"w":3,"h":4,"s":[7,8],"c":"0:10:c2:R:D 1:1:c2:L:R 2:9:c2:D:L 0:11:jun:R:D X 0:3:c1:D:U 2:2:may:R:D 0:4:par:R:D 0:8:c1:D:U 1:5:E:U:R 2:6:may:L:R 0:7:R:U","par":21},
+    {"w":3,"h":4,"s":[8,11],"c":"0:4:c1:D:R 0:2:fil:D:R X 2:9:may:U:R 1:11:R:D 2:5:may:L:D 2:7:may:R:U 1:3:c2:R:D 0:6:flo:D:U 0:8:c2:R:U 0:1:par:R:L 2:10:flo:L:U","par":22},
+    {"w":3,"h":4,"s":[3,2],"c":"2:10:C:D X 2:9:cey:L:D 0:1:c1:U:D 1:3:c2:R:D 1:11:fil:U:L 2:8:ceo:U:D 0:2:par:U:R 1:6:par:D:L 0:7:c0:U:R 1:4:c1:L:R 0:5:c0:L:U","par":21},
+    {"w":3,"h":4,"s":[5,7],"c":"1:4:par:D:R 0:2:c1:L:R 0:7:c1:D:L 0:8:c0:R:D 1:6:fil:L:U 1:9:c0:D:U 2:3:N:U 0:10:par:U:D 1:11:c0:U:D X 1:1:noc:L:U 0:5:noc:L:U","par":18},
+    {"w":3,"h":4,"s":[11,4],"c":"2:9:N:R 2:10:c1:R:L 2:8:c1:L:D 1:5:may:R:U 0:4:par:R:D 0:1:par:D:U X 1:6:noc:D:U 2:7:noc:D:L 2:3:fil:U:R 2:11:c2:L:R 0:2:may:L:U","par":18},
+    {"w":3,"h":4,"s":[7,4],"c":"0:4:ult:R:D 2:1:c1:R:L 1:10:c0:D:L 2:9:c2:D:R 2:6:ult:L:U 1:7:c0:U:D 0:11:col:D:U 0:5:fil:L:D 1:3:fil:U:D X 1:2:c1:R:U 0:8:c0:U:L","par":18},
+    {"w":3,"h":4,"s":[5,6],"c":"1:8:c1:R:D 0:7:col:R:L 1:10:flo:L:D 2:6:R:U 0:9:c0:R:D 2:11:c0:L:U 0:4:c2:R:U 2:3:col:R:L 0:1:par:D:L X 0:2:flo:L:U 1:5:par:U:L","par":22},
+    {"w":3,"h":4,"s":[2,4],"c":"1:2:col:R:D 2:9:c2:R:L 2:10:c1:D:L 1:1:c1:D:R 2:11:par:U:D 0:8:may:D:L 2:3:E:R:U 0:4:c0:R:U 0:7:col:D:U X 1:5:c0:L:U 0:6:R:L","par":21},
+    {"w":3,"h":4,"s":[7,11],"c":"2:3:flo:D:R 1:6:par:R:L 1:7:R:L 2:2:c1:D:U 1:9:c0:L:D 0:4:par:D:L 0:8:c2:R:D 1:10:may:L:R 1:11:fil:U:L 2:1:col:R:U X 2:5:flo:L:U","par":22},
+    {"w":3,"h":4,"s":[3,11],"c":"2:11:par:D:R 0:1:c1:L:D 0:7:col:D:L 0:2:cey:R:U 1:10:c1:D:U 0:9:C:L X 0:3:c2:D:R 1:4:c0:D:U 1:5:cey:U:R 2:8:c1:L:R 1:6:c2:L:U","par":21},
+    {"w":3,"h":4,"s":[1,11],"c":"X 0:2:may:R:L 2:8:may:D:L 0:7:c2:R:D 1:1:c1:R:L 1:4:c2:U:L 1:9:c1:U:D 1:6:roj:R:D 2:11:ver:U:L 1:5:c2:U:R 2:10:c1:L:R 0:3:fil:U:L","par":24},
+    {"w":3,"h":4,"s":[11,3],"c":"2:9:jun:R:D X 0:5:ord:L:D 0:3:c1:R:D 0:4:par:D:L 2:6:may:U:L 0:8:S 1:11:col:D:R 2:2:ceo:U:L 1:1:C:R 0:10:c0:R:L 1:7:c2:U:L","par":20},
+    {"w":3,"h":4,"s":[11,5],"c":"0:4:c2:D:R 1:5:noc:D:L 0:6:may:L:D 1:9:fil:D:U 2:10:may:U:D 1:3:c2:L:U 2:7:col:R:D 1:8:c0:L:R 2:11:c0:D:U 1:1:N:U X 0:2:c2:L:U","par":18},
+    {"w":3,"h":3,"s":[4,1],"c":"0:8:fil:D:R 1:5:par:L:R 2:1:c0:L:D 1:2:fil:R:U 0:7:c2:D:L 2:4:par:U:D X 2:6:may:L:R 0:3:may:U:L","par":15},
+    {"w":3,"h":3,"s":[3,7],"c":"0:1:c0:R:D 2:6:c1:R:L X 1:5:par:D:U 2:3:may:R:U 0:7:c2:L:D 0:2:fil:U:R 2:8:fil:U:L 0:4:c0:L:U","par":15},
+    {"w":3,"h":4,"s":[6,8],"c":"0:5:par:D:R 2:10:c2:L:R 1:8:col:D:L 2:7:ver:R:U 2:1:par:U:D X 1:3:c1:U:D 2:4:c0:U:R 2:2:c0:D:L 0:9:c2:U:R 1:6:may:L:R 0:11:par:U:L","par":24},
+    {"w":3,"h":4,"s":[7,3],"c":"X 0:11:S 1:7:jun:L:D 1:4:ceo:U:R 1:10:fil:D:U 0:3:c0:L:D 2:6:par:D:U 2:5:may:L:R 2:8:may:U:L 0:1:par:U:R 0:2:par:R:L 0:9:C:L","par":20},
+    {"w":3,"h":4,"s":[9,2],"c":"2:8:jun:D:R 0:5:may:L:R 1:3:par:L:D 0:11:col:R:D 2:1:C:U 0:2:c1:D:U 1:4:ceo:D:U X 2:10:fil:D:U 2:7:par:R:U 0:9:cey:U:R 1:6:c0:L:U","par":21},
+    {"w":3,"h":4,"s":[10,0],"c":"2:11:cey:D:R 0:5:c2:L:R 2:1:par:L:D 0:9:c0:D:U 2:2:jun:L:R 0:10:c0:U:L 0:6:c2:R:D 0:7:C:U X 2:8:c0:U:R 0:4:c2:L:R 1:3:fil:U:L","par":21},
+    {"w":3,"h":3,"s":[7,0],"c":"0:2:may:R:D 1:3:c2:R:L 0:6:c2:L:D 0:8:c1:R:D X 2:1:c0:D:U 1:5:fil:U:R 0:4:c0:L:R 2:7:c1:L:U","par":15}
+  ] };
+if (typeof module !== 'undefined') module.exports = NIVELES;
+</script>
+<script>
+/* El prado en pixel-art: un lienzo de fondo, los carteles en letra normal y otro lienzo encima con las vacas. */
+const Escena = (() => {
+  const CW = 56, G = 14, GV = 12, MX = 6, ALTO = { 3: 54, 4: 50, 5: 47 }, CIELO = { 3: 34, 4: 30, 5: 24 }, T = Motor.T;
+  const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const caja = (g, c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const azar = (s) => () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const medidas = (n) => { const ch = ALTO[n.h] || 50, cielo = CIELO[n.h] || 30; return { ch, cielo, W: 2 * MX + n.w * CW + (n.w - 1) * G, H: cielo + n.h * ch + (n.h - 1) * GV + 7 }; };
+  const sitio = (n, p, m = medidas(n)) => [MX + (p % n.w) * (CW + G), m.cielo + Math.floor(p / n.w) * (m.ch + GV)];
+  /* contorno oscuro de 1 píxel alrededor de lo pintado */
+  function perfila(c, col = '#2b1b4d') { const g = c.getContext('2d'), w = c.width, h = c.height, d = g.getImageData(0, 0, w, h).data, hay = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0; g.fillStyle = col; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!hay(x, y) && (hay(x - 1, y) || hay(x + 1, y) || hay(x, y - 1) || hay(x, y + 1))) g.fillRect(x, y, 1, 1); return c; }
+
+  /* ---------- vacas (26×21, mirando a la derecha) ---------- */
+  const PIEL = [{ c: '#ffffff', s: '#dfe3f2', m: '#33304a', m2: '#4a4666', hoc: '#ffb7c6', hs: '#f08aa3' }, { c: '#d98a4a', s: '#b96a30', m: '#fff0d6', m2: '#f3d9ae', hoc: '#ffd9b0', hs: '#e5a878' }];
+  const guardadas = {};
+  function vaca(k, pose, cencerro) {
+    const id = k + pose + cencerro; if (guardadas[id]) return guardadas[id]; const c = lienzo(26, 21), g = c.getContext('2d'), P = PIEL[k], r = (col, x, y, w, h) => caja(g, col, x, y, w, h);
+    const [a, b] = pose === 'p1' ? [-1, 1] : pose === 'p2' ? [1, -1] : [0, 0];
+    /* patas */
+    for (const [x, d] of [[5 + a, 0], [8 + b, 1], [13 + a, 1], [16 + b, 0]]) { r(d ? P.s : P.c, x, 14, 2, 4); r('#5a4632', x, 18, 2, 1); }
+    /* rabo */
+    r(P.s, 2, 7, 1, pose === 'r' ? 4 : 6); r(P.m, 1, pose === 'r' ? 11 : 13, 2, 2);
+    /* cuerpo */
+    r(P.c, 4, 7, 14, 8); r(P.c, 3, 8, 16, 6); r(P.s, 4, 13, 14, 2); r('#ff9fb4', 9, 15, 3, 1);
+    r(P.m, 5, 7, 5, 4); r(P.m, 6, 11, 3, 1); r(P.m2, 5, 7, 5, 1); r(P.m, 12, 9, 3, 3); r(P.m, 13, 8, 2, 1);
+    /* cabeza */
+    r(P.c, 15, 3, 8, 8); r(P.c, 14, 4, 10, 6); r(P.m, 15, 3, 3, 4); r(P.hoc, 18, 8, 7, 4); r(P.hs, 18, 11, 7, 1); r('#a8455f', 20, 9, 1, 1); r('#a8455f', 23, 9, 1, 1);
+    r(P.m, 12, 5, 2, 2); r('#ffb7c6', 13, 5, 1, 1);
+    r('#f4e6b8', 15, 1, 1, 2); r('#f4e6b8', 21, 1, 1, 2);
+    if (pose === 'z') { r('#2b1b4d', 19, 6, 2, 1); r('#2b1b4d', 22, 6, 2, 1); } else { r('#fff', 19, 5, 2, 2); r('#2b1b4d', 20, 5, 1, 2); r('#fff', 22, 5, 2, 2); r('#2b1b4d', 23, 5, 1, 2); }
+    if (cencerro) { r('#e83151', 15, 11, 4, 1); r('#ffd21a', 15, 12, 4, 3); r('#fff3a0', 15, 12, 1, 2); r('#b87a00', 16, 15, 2, 1); }
+    return guardadas[id] = perfila(c);
+  }
+  /* ---------- flores ---------- */
+  function flor(g, f, x, y, alta) {
+    caja(g, '#2f8f4e', x + 2, y + 4, 1, alta ? 4 : 3);
+    if (f === 0) { caja(g, '#ff3b4e', x, y + 1, 5, 3); caja(g, '#ff3b4e', x + 1, y, 3, 5); caja(g, '#ff8a94', x + 1, y + 1, 1, 1); caja(g, '#3a1030', x + 2, y + 2, 1, 1); }
+    else if (f === 1) { caja(g, '#ffc400', x, y + 2, 5, 1); caja(g, '#ffc400', x + 2, y, 1, 5); caja(g, '#ffd94a', x + 1, y + 1, 3, 3); caja(g, '#a85a00', x + 2, y + 2, 1, 1); }
+    else { caja(g, '#3f6bff', x + 1, y, 3, 2); caja(g, '#3f6bff', x, y + 2, 5, 2); caja(g, '#8fb0ff', x + 1, y + 1, 1, 2); caja(g, '#e9f0ff', x + 2, y + 3, 1, 1); }
+  }
+  const SUELO = [['#ffb9b0', '#ff9d95'], ['#ffe98a', '#ffd95c'], ['#b3d0ff', '#94baff']];
+  /* ---------- flechas ---------- */
+  const LETRA = { S: ['111', '100', '111', '001', '111'], I: ['111', '010', '010', '010', '111'], N: ['101', '111', '111', '111', '101'], O: ['111', '101', '101', '101', '111'] };
+  function letras(g, t, x, y) { [...t].forEach((l, i) => LETRA[l].forEach((f, j) => [...f].forEach((v, k) => { if (v === '1') caja(g, '#fff', x + i * 4 + k, y + j); }))); if (t === 'SI') caja(g, '#fff', x + 5, y - 2, 2, 1); }
+  const COLOR = { v: ['#1fa352', '#0d7a38'], r: ['#e8354a', '#b81c33'], a: ['#2f6fe0', '#1c4ba8'] };
+  function flecha(g, d, x, y, col, t) {
+    const [c, s] = COLOR[col], h = d === 'L' || d === 'R', k = lienzo(h ? 18 : 13, h ? 13 : 18), q = k.getContext('2d');
+    if (h) { caja(q, c, d === 'R' ? 1 : 5, 1, 12, 10); caja(q, s, d === 'R' ? 1 : 5, 10, 12, 1); for (let i = 0; i < 4; i++) caja(q, c, d === 'R' ? 13 + i : 4 - i, 1 + i, 1, 10 - 2 * i); if (t) letras(q, t, d === 'R' ? 4 : 7, 4); else caja(q, '#fff', d === 'R' ? 4 : 6, 5, 8, 2); }
+    else { caja(q, c, 1, d === 'D' ? 1 : 5, 11, 12); caja(q, s, 11, d === 'D' ? 1 : 5, 1, 12); for (let i = 0; i < 4; i++) caja(q, c, 1 + i, d === 'D' ? 13 + i : 4 - i, 11 - 2 * i, 1); if (t) letras(q, t, 3, d === 'D' ? 5 : 8); else caja(q, '#fff', 6, d === 'D' ? 4 : 6, 2, 8); }
+    g.drawImage(perfila(k), Math.round(x), Math.round(y));
+  }
+  function flechas(g, n, m, reves) {
+    for (let p = 0; p < n.N; p++) { const q = n.q[p]; if (q === T.X || q === T.S) continue; const [x, y] = sitio(n, p, m), orden = q >= T.N && q <= T.C, elige = q === T.E;
+      const una = (d, col, t) => { if (!d) return; if (d === 'R') flecha(g, d, x + CW - 2, y + 5, col, t); else if (d === 'L') flecha(g, d, x - G - 2, y + 19, col, t); else if (d === 'D') flecha(g, d, x + CW / 2 - 16, y + m.ch - 3, col, t); else flecha(g, d, x + CW / 2 + 3, y - GV - 3, col, t); };
+      if (orden) una(n.dv[p], 'a', ''); else { una(n.dv[p], 'v', elige ? '' : reves ? 'NO' : 'SI'); una(n.dr[p], 'r', elige ? '' : reves ? 'SI' : 'NO'); }
+    }
+  }
+  /* ---------- establo ---------- */
+  function establo(g, x, y, ch) {
+    caja(g, '#ffe39a', x, y, CW, ch); caja(g, '#f5c95a', x, y + ch - 4, CW, 4); const a = x + 7, w = 42, t = y + 15, b = y + ch - 5;
+    for (let i = 0; i < 12; i++) { caja(g, '#7a2436', a - 3 + i * 1.6, t - i, w + 6 - i * 3.2, 1); } for (let i = 0; i < 9; i++) caja(g, '#c2314a', a + 2 + i * 1.7, t - i, w - 4 - i * 3.4, 1);
+    caja(g, '#2b1b4d', a - 1, t, w + 2, b - t + 1); caja(g, '#e84a5f', a, t, w, b - t); for (let i = 0; i < w; i += 5) caja(g, '#cf3650', a + i, t, 1, b - t);
+    caja(g, '#fff', a, t, w, 1); caja(g, '#fff', a, t, 1, b - t); caja(g, '#fff', a + w - 1, t, 1, b - t);
+    const pw = 20, px = a + 11, ph = b - t - 5; caja(g, '#fff', px - 1, b - ph - 1, pw + 2, ph + 1); caja(g, '#5a2338', px, b - ph, pw, ph); caja(g, '#ffd21a', px + 2, b - 4, pw - 4, 4); caja(g, '#ffe98a', px + 4, b - 6, pw - 9, 2);
+    for (let i = 0; i < ph; i++) { const u = Math.round(i * 3 / ph); caja(g, '#fff', px + u, b - ph + i); caja(g, '#fff', px + pw - 1 - u, b - ph + i); }
+    caja(g, '#fff', a + w / 2 - 4, t - 8, 8, 6); caja(g, '#5a2338', a + w / 2 - 3, t - 7, 6, 4); for (const u of [3, 34]) { caja(g, '#fff', a + u, t + 5, 6, 7); caja(g, '#8fe0ff', a + u + 1, t + 6, 4, 5); caja(g, '#fff', a + u + 3, t + 6, 1, 5); }
+  }
+  /* ---------- paisaje ---------- */
+  function fondo(n, noche, reves) {
+    const m = medidas(n), c = lienzo(m.W, m.H), g = c.getContext('2d'), r = azar(n.N * 97 + 5), hz = m.cielo - 9;
+    const cielo = noche ? ['#1d2a6b', '#2c3f8f', '#4457ab', '#6b74c4'] : ['#5cc4ff', '#86d6ff', '#b4e7ff', '#ddf5ff']; cielo.forEach((k, i) => caja(g, k, 0, Math.floor(hz * i / 4), m.W, Math.ceil(hz / 4) + 1));
+    if (noche) { for (let i = 0; i < 34; i++) caja(g, i % 5 ? '#cfd8ff' : '#fff6b0', r() * m.W, r() * hz * .8); const x = m.W - 26; caja(g, '#fff6c8', x + 2, 2, 8, 12); caja(g, '#fff6c8', x, 4, 12, 8); caja(g, '#e8d890', x + 3, 5, 2, 2); caja(g, '#e8d890', x + 7, 8, 3, 2); }
+    else { const x = m.W - 28; caja(g, '#fff0a0', x - 1, 1, 15, 15); caja(g, '#ffd21a', x + 2, 2, 9, 13); caja(g, '#ffd21a', x, 4, 13, 9); caja(g, '#ffe96b', x + 3, 4, 4, 4); }
+    /* sierra, colinas, molino y árboles */
+    for (let x = 0; x < m.W; x++) { const h1 = 9 + 5 * Math.sin(x / 13) + 3 * Math.sin(x / 5.3), h2 = 5 + 3 * Math.sin(x / 21 + 2); caja(g, noche ? '#3b4a94' : '#8fb7e8', x, hz - h1, 1, h1); if (h1 > 14) caja(g, noche ? '#b9c4ee' : '#ffffff', x, hz - h1, 1, 2); caja(g, noche ? '#2f7a5c' : '#7fd66b', x, hz - h2, 1, h2 + 2); }
+    { const x = 20, y = hz - 17; caja(g, '#fff', x, y + 5, 7, 13); caja(g, '#d6dcf0', x + 5, y + 5, 2, 13); caja(g, '#e8544a', x - 1, y + 3, 9, 2); caja(g, '#e8544a', x + 1, y + 1, 5, 2); caja(g, '#5a2338', x + 2, y + 14, 3, 4); for (let i = 1; i < 8; i++) { caja(g, '#8a5a34', x + 3 + i, y + 6 - i); caja(g, '#8a5a34', x + 3 - i, y + 6 + i); caja(g, '#8a5a34', x + 3 - i, y + 6 - i); caja(g, '#8a5a34', x + 3 + i, y + 6 + i); } }
+    for (let i = 0; i < 9; i++) { const x = 40 + i * (m.W - 80) / 8 + r() * 6, y = hz - 6 - r() * 2; caja(g, '#7a4a2a', x + 3, y + 5, 2, 4); caja(g, noche ? '#1f6a4a' : '#2fa85a', x, y, 8, 5); caja(g, noche ? '#1f6a4a' : '#2fa85a', x + 1, y - 2, 6, 8); caja(g, noche ? '#2f8a5e' : '#63d07c', x + 2, y - 1, 2, 2); }
+    /* hierba */
+    caja(g, noche ? '#3f9a66' : '#74d162', 0, hz + 2, m.W, m.H); const claro = noche ? '#53b27a' : '#93e27c', osc = noche ? '#2f8254' : '#4fb84e';
+    for (let i = 0; i < m.W * m.H / 26; i++) { const x = r() * m.W, y = hz + 4 + r() * (m.H - hz - 4), v = r(); if (v < .5) { caja(g, osc, x, y, 1, 2); caja(g, osc, x + 2, y + 1); } else if (v < .93) caja(g, claro, x, y, 2, 1); else { caja(g, '#fff', x, y, 2, 2); caja(g, '#ffd21a', x + 1, y + 1); } }
+    /* valla */
+    for (let x = -2; x < m.W; x += 9) { caja(g, '#c98a4b', x + 3, hz - 1, 2, 8); caja(g, '#8a5a34', x + 5, hz - 1, 1, 8); } caja(g, '#e0a765', 0, hz + 1, m.W, 1); caja(g, '#e0a765', 0, hz + 4, m.W, 1);
+    /* casillas */
+    for (let p = 0; p < n.N; p++) {
+      const [x, y] = sitio(n, p, m), w = CW, h = m.ch; caja(g, '#2b1b4d', x, y - 1, w, h + 2); caja(g, '#2b1b4d', x - 1, y, w + 2, h);
+      if (n.q[p] === T.X) { establo(g, x, y, h); continue; }
+      const [c1, c2] = SUELO[n.f[p]], s = h - 21; caja(g, c1, x, y, w, h); for (let i = 0; i < 26; i++) caja(g, c2, x + r() * (w - 2), y + s + 3 + r() * (h - s - 4), 2, 1);
+      if (noche) { g.fillStyle = 'rgba(60,50,150,.13)'; g.fillRect(x, y, w, h); }
+      /* cartel: madera crema para las preguntas, esmalte azul para las órdenes */
+      const o = Motor.esOrden(n.q[p]); caja(g, '#8a5a34', x + 9, y + s, 3, 5); caja(g, '#8a5a34', x + w - 12, y + s, 3, 5); caja(g, o ? '#2f6fe0' : '#a8672f', x + 1, y + 1, w - 2, s); caja(g, o ? '#dcebff' : '#fff6dc', x + 3, y + 3, w - 6, s - 4); caja(g, o ? '#bcd6ff' : '#f3e2b4', x + 3, y + s - 2, w - 6, 1);
+      for (const q of [2, w - 3]) { caja(g, '#ffd21a', x + q - (q > 9 ? 1 : 0), y + 2); caja(g, '#ffd21a', x + q - (q > 9 ? 1 : 0), y + s - 1); }
+    }
+    flechas(g, n, m, reves); return c;
+  }
+  /* flores de delante: las vacas quedan entre ellas */
+  function flores(g, n) { const m = medidas(n), r = azar(77); for (let p = 0; p < n.N; p++) { if (n.q[p] === T.X) continue; const [x, y] = sitio(n, p, m); for (let i = 0; i < 9; i++) { const u = x + 1 + i * 6 + Math.floor(r() * 2); if (u + 5 > x + CW) continue; const baja = p + n.w < n.N && u + 5 > x + CW / 2 - 17 && u < x + CW / 2 + 17; if (!baja || i % 2 === 0) flor(g, n.f[p], u, y + m.ch - 8 + Math.floor(r() * 2)); } } }
+
+  /* ---------- tablero ---------- */
+  function monta(donde, n, textos, alTocar) {
+    const m = medidas(n), pct = (v, t) => (100 * v / t).toFixed(3) + '%'; donde.innerHTML = ''; donde.classList.add('prado'); donde.style.aspectRatio = m.W + '/' + m.H;
+    const f = lienzo(m.W, m.H), v = lienzo(m.W, m.H), capa = document.createElement('div'); f.className = 'capa'; v.className = 'capa arriba-del-todo'; capa.className = 'carteles'; donde.append(f, capa, v);
+    const casillas = []; for (let p = 0; p < n.N; p++) { const [x, y] = sitio(n, p, m), b = document.createElement('button'); b.type = 'button'; b.className = 'casilla'; b.style.cssText = `left:${pct(x, m.W)};top:${pct(y, m.H)};width:${pct(CW, m.W)};height:${pct(m.ch, m.H)}`;
+      if (n.q[p] !== T.X) { b.innerHTML = '<span class="txt" style="height:' + pct(m.ch - 23, m.ch) + '"><span><i>' + n.num[p] + '</i>' + textos(n.q[p], p) + '</span></span>'; } else b.setAttribute('aria-label', 'El establo'); b.dataset.p = p; capa.append(b); casillas.push(b); }
+    if (alTocar) capa.addEventListener('click', (e) => { const b = e.target.closest('.casilla'); if (!b) return; const r = b.getBoundingClientRect(); alTocar(+b.dataset.p, e.clientX && e.clientX - r.left < r.width / 2 ? 0 : 1); });
+    const flo = lienzo(m.W, m.H); flores(flo.getContext('2d'), n); let ult = '';
+    const pie = (p, k) => { const [x, y] = sitio(n, p, m); return n.q[p] === T.X ? [x + 15, y + m.ch - 22] : [x + (k ? CW - 27 : 1), y + m.ch - 25]; };
+    /* v: {noche, reves, vacas:[{de, a, k, salta, luz}], cencerro, t} */
+    function pinta(e) {
+      const id = e.noche + '|' + e.reves; if (id !== ult) { ult = id; const g = f.getContext('2d'); g.clearRect(0, 0, m.W, m.H); g.drawImage(fondo(n, e.noche, e.reves), 0, 0); donde.classList.toggle('noche', !!e.noche); }
+      const g = v.getContext('2d'), t = e.t; g.clearRect(0, 0, m.W, m.H);
+      if (!e.noche) for (const [i, w] of [[0, 20], [1, 14]]) { const x = ((t / (150 + i * 60) + i * 97) % (m.W + 40)) - 30, y = 2 + i * 6; caja(g, '#fff', x, y + 2, w, 3); caja(g, '#fff', x + 3, y, w - 8, 5); }
+      const orden = [0, 1].sort((a, b) => (e.vacas[a].k < 1) - (e.vacas[b].k < 1));
+      for (const k of orden) { const c = e.vacas[k], A = pie(c.de, k), B = pie(c.a, k), u = c.k * c.k * (3 - 2 * c.k), anda = c.k < 1; let x = Math.round(A[0] + (B[0] - A[0]) * u), y = Math.round(A[1] + (B[1] - A[1]) * u - (anda ? Math.abs(Math.sin(c.k * Math.PI * 3)) * 3 : 0) - (c.salta || 0));
+        const quieta = Math.floor(t / 1000 + k * 1.7), pose = anda ? (Math.floor(c.k * 8) % 2 ? 'p1' : 'p2') : quieta % 5 === 0 && t % 1000 < 160 ? 'z' : quieta % 3 === 1 ? 'r' : 'q', s = vaca(k, pose, e.cencerro === k + 1); let espejo = k === 1; if (anda && B[0] !== A[0]) espejo = B[0] < A[0];
+        if (espejo) { g.save(); g.translate(x + 26, y); g.scale(-1, 1); g.drawImage(s, 0, 0); g.restore(); } else g.drawImage(s, x, y);
+        if (c.luz) { const y0 = y - 9 + Math.round(Math.sin(t / 180) * 1.5); for (let i = 0; i < 4; i++) { caja(g, '#2b1b4d', x + 8 + i, y0 + i, 9 - 2 * i + 1, 2); } for (let i = 0; i < 3; i++) caja(g, '#ffd21a', x + 9 + i, y0 + i, 8 - 2 * i, 1); } }
+      g.drawImage(flo, 0, 0);
+      if (e.noche) for (let i = 0; i < 9; i++) { const x = (Math.sin(t / 1900 + i * 2.1) * .5 + .5) * m.W, y = m.cielo + (Math.sin(t / 2300 + i * 1.3) * .5 + .5) * (m.H - m.cielo - 6); if ((t / 300 + i) % 4 < 2.6) { caja(g, 'rgba(255,246,120,.4)', x - 1, y - 1, 3, 3); caja(g, '#fffbb0', x, y); } }
+      else for (let i = 0; i < 2; i++) { const x = (Math.sin(t / 3300 + i * 3) * .5 + .5) * (m.W - 8), y = m.cielo + (Math.sin(t / 2100 + i) * .5 + .5) * (m.H - m.cielo - 12), w = Math.floor(t / 130) % 2 ? 2 : 1; caja(g, i ? '#ff8f1f' : '#ffffff', x - w, y, w, 3); caja(g, i ? '#ff8f1f' : '#ffffff', x + 1, y, w, 3); caja(g, '#2b1b4d', x, y, 1, 4); }
+      casillas.forEach((b, p) => b.classList.toggle('luz', e.mira === p));
+    }
+    return { pinta, casillas, m, texto(p, t) { casillas[p].setAttribute('aria-label', t); } };
+  }
+  function cara(k) { const s = vaca(k, 'q', false), c = lienzo(15, 14); c.getContext('2d').drawImage(s, 11, 0, 15, 14, 0, 0, 15, 14); c.className = 'cara'; return c; }
+  return { monta, medidas, vaca, cara, flecha, flor, establo, lienzo, caja, CW, G };
+})();
+</script>
+<script>
+/* Sonido sintetizado y ya mezclado: cada ruido se calcula entero una vez y suena como una sola grabación (sin chasquidos en el móvil). */
+const Sonido = (() => {
+  let ctx = null, maestro = null, mudo = false; const vivas = new Set(), banco = new Map(), hz = (m) => 440 * Math.pow(2, (m - 69) / 12), TOPE = .55;
+  function tono(s, R, t, f, vol, partes, sube = .003) {
+    for (const [k, v, dur] of partes) { if (f * k > Math.min(9500, R * .45)) continue; const q = Math.round(t * R), n = Math.min(s.length - q, Math.round(dur * R)), a = Math.max(1, Math.round(sube * R)), w = 2 * Math.PI * f * k / R; for (let i = 0; i < n; i++) s[q + i] += Math.sin(w * i) * v * vol * Math.min(1, i / a) * Math.exp(-5 * i / n) * Math.min(1, (n - i) / (R * .006)); }
+  }
+  function roce(s, R, t, dur, f, vol) { const q = Math.round(t * R), n = Math.min(s.length - q, Math.round(dur * R)), a = 2 * Math.PI * f / R; let b = 0, l = 0, z = 1234567; for (let i = 0; i < n; i++) { z = (z * 1103515245 + 12345) % 2147483648; const x = z / 1073741824 - 1, h = x - l - 1.1 * b; b += Math.min(.9, a) * h; l += Math.min(.9, a) * b; s[q + i] += b * vol * Math.min(1, i / (R * .002)) * Math.exp(-4.5 * i / n) * Math.min(1, (n - i) / (R * .006)); } }
+  /* onda cuadrada suave (8 bits) */
+  function ocho(s, R, t, m, dur, vol) { const q = Math.round(t * R), n = Math.round(dur * R * .94); for (let k = 1; k <= 9 && hz(m) * k < 7000; k += 2) { const w = 2 * Math.PI * hz(m) * k / R, v = vol / k; for (let i = 0; i < n && q + i < s.length; i++) s[q + i] += Math.sin(w * i) * v * Math.min(1, i / (R * .006), (n - i) / (R * .025)) * (1 - .3 * i / n); } }
+  /* trombón: sierra suave que resbala y tiembla */
+  function trombon(s, R, t, m0, m1, dur, vol, temblor) { const q = Math.round(t * R), n = Math.round(dur * R); let f = 0, l = 0; for (let i = 0; i < n && q + i < s.length; i++) { const u = i / n, m = m0 + (m1 - m0) * u + (temblor ? Math.sin(2 * Math.PI * 6 * i / R) * .45 * u : 0); f += 2 * Math.PI * hz(m) / R; let x = 0; for (let k = 1; k <= 7; k++) x += Math.sin(f * k) / k; l += .22 * (x - l); s[q + i] += l * vol * Math.min(1, i / (R * .035), (n - i) / (R * .05)); } }
+  const HACE = {
+    paso: [.34, (s, R) => { for (const t of [0, .1, .2]) { roce(s, R, t, .035, 1100, .3); tono(s, R, t, 150, .2, [[1, 1, .05]]); } }],
+    si: [.5, (s, R) => { tono(s, R, 0, hz(72), .26, [[1, 1, .16], [2, .25, .1]]); tono(s, R, .09, hz(79), .28, [[1, 1, .3], [2, .25, .2]]); }],
+    no: [.5, (s, R) => { tono(s, R, 0, hz(64), .3, [[1, 1, .16], [2, .3, .1]]); tono(s, R, .09, hz(59), .32, [[1, 1, .3], [2, .3, .2]]); }],
+    noche: [.9, (s, R) => [84, 79, 76, 72, 67].forEach((m, i) => tono(s, R, i * .09, hz(m), .24, [[1, 1, .4], [2.01, .2, .2]]))],
+    dia: [.9, (s, R) => [67, 72, 76, 79, 84].forEach((m, i) => tono(s, R, i * .09, hz(m), .24, [[1, 1, .4], [2.01, .2, .2]]))],
+    vuelta: [.7, (s, R) => [72, 78, 72, 66, 72].forEach((m, i) => tono(s, R, i * .08, hz(m), .26, [[1, 1, .2], [3, .15, .1]]))],
+    cencerro: [.8, (s, R) => { for (const [t, v] of [[0, .32], [.17, .24], [.32, .16]]) { tono(s, R, t, 540, v, [[1, 1, .3], [1.48, .7, .22], [2.35, .4, .14], [3.9, .2, .07]]); roce(s, R, t, .012, 3000, v); } }],
+    cambio: [.5, (s, R) => { tono(s, R, 0, 330, .28, [[1, 1, .12]]); tono(s, R, .08, 495, .28, [[1, 1, .12]]); tono(s, R, .16, 330, .28, [[1, 1, .12]]); tono(s, R, .24, 495, .28, [[1, 1, .2]]); }],
+    toque: [.1, (s, R) => tono(s, R, 0, 1400, .25, [[1, 1, .05]])],
+    /* callejón sin salida: chasquido y trombón triste */
+    fallo: [2.6, (s, R) => { roce(s, R, 0, .06, 1800, .6); trombon(s, R, .2, 58, 58, .34, .34); trombon(s, R, .6, 57, 57, .34, .34); trombon(s, R, 1.0, 56, 56, .34, .34); trombon(s, R, 1.4, 55, 52, 1.1, .36, true); }],
+    /* fanfarria corta de 8 bits */
+    gana: [3.2, (s, R) => { const p = .11; for (const [i, m, d] of [[0, 72, 1], [1, 72, 1], [2, 72, 1], [3, 72, 3], [6, 68, 3], [9, 70, 3], [12, 72, 2], [14, 70, 1], [15, 72, 9]]) ocho(s, R, i * p, m, d * p, .17); for (const [i, m, d] of [[3, 64, 3], [6, 60, 3], [9, 62, 3], [15, 67, 9], [15, 64, 9]]) ocho(s, R, i * p, m, d * p, .08); for (const [i, m, d] of [[0, 48, 3], [3, 53, 3], [6, 56, 3], [9, 58, 3], [12, 55, 3], [15, 48, 9]]) ocho(s, R, i * p, m, d * p, .13); }]
+  };
+  function calcula(n, R) { const k = n + R; if (banco.has(k)) return banco.get(k); const [d, f] = HACE[n], s = new Float32Array(Math.ceil(d * R)); f(s, R); let pico = 0; for (const x of s) pico = Math.max(pico, Math.abs(x)); if (pico > TOPE) for (let i = 0; i < s.length; i++) s[i] *= TOPE / pico; for (let i = 0, z = Math.round(.01 * R); i < z; i++) s[s.length - 1 - i] *= i / z; banco.set(k, s); return s; }
+  function abre() { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ctx = new C({ latencyHint: 'interactive' }); } catch (e) { return null; } maestro = ctx.createGain(); maestro.gain.value = mudo ? 0 : 1; maestro.connect(ctx.destination); setTimeout(() => { calcula('gana', ctx.sampleRate); calcula('fallo', ctx.sampleRate); }, 400); } if (ctx.state !== 'running') ctx.resume().catch(() => {}); return ctx; }
+  function suena(n) {
+    if (mudo || !abre()) return; if (n === 'gana' || n === 'fallo' || vivas.size > 2) para(); const m = calcula(n, ctx.sampleRate), b = ctx.createBuffer(1, m.length, ctx.sampleRate); b.getChannelData(0).set(m);
+    const s = ctx.createBufferSource(), g = ctx.createGain(), v = { s, g }; s.buffer = b; s.connect(g); g.connect(maestro); vivas.add(v); s.onended = () => { g.disconnect(); vivas.delete(v); }; s.start(ctx.currentTime + .01); Sonido.ultimo = n;
+  }
+  function para() { for (const { s, g } of vivas) { g.gain.setTargetAtTime(0, ctx.currentTime, .012); s.stop(ctx.currentTime + .08); } vivas.clear(); }
+  function silencia(v) { mudo = v; if (maestro) maestro.gain.setTargetAtTime(v ? 0 : 1, ctx.currentTime, .02); if (v) para(); }
+  return { suena, para, silencia, calcula, HACE, ultimo: '' };
+})();
+</script>
+<script>
+/* Papelillos a pantalla completa. */
+const Papelillos = (() => {
+  const c = document.createElement('canvas'); c.className = 'papel'; c.setAttribute('aria-hidden', 'true'); document.body.append(c); const g = c.getContext('2d');
+  const mide = () => { c.width = innerWidth; c.height = innerHeight; }; mide(); addEventListener('resize', mide);
+  const COL = ['#ff4d5e', '#ffd21a', '#18bfd0', '#3f74ff', '#ff8f1f', '#a855f7', '#35c759', '#ffffff', '#ff4d8d']; let v = [], anda = false;
+  const uno = (x, y, vx, vy) => { const s = Math.random() < .17; v.push({ x, y, vx, vy, c: COL[Math.floor(Math.random() * COL.length)], f: Math.random() * 6, w: s ? 3 : 5 + Math.random() * 5, l: s ? 26 + Math.random() * 30 : 6 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .25 }); };
+  function cuadro() {
+    g.clearRect(0, 0, c.width, c.height);
+    v = v.filter((t) => { t.vy += .22; t.vx *= .985; if (t.vy > 3.2) t.vy *= .93; t.f += .17; t.r += t.vr; t.x += t.vx + Math.sin(t.f * .4) * .9; t.y += t.vy;
+      g.save(); g.translate(Math.round(t.x), Math.round(t.y)); g.rotate(t.r); g.fillStyle = t.c; const w = Math.max(1, Math.abs(Math.cos(t.f)) * t.w); g.fillRect(-w / 2, 0, w, t.l); g.restore(); return t.y < c.height + 40; });
+    if (v.length) requestAnimationFrame(cuadro); else { anda = false; g.clearRect(0, 0, c.width, c.height); }
+  }
+  function salva(k) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const w = innerWidth, h = innerHeight; for (let i = 0; i < 90 * k; i++) { uno(0, h, 3 + Math.random() * 10, -(10 + Math.random() * 13)); uno(w, h, -(3 + Math.random() * 10), -(10 + Math.random() * 13)); }
+    if (!anda) { anda = true; requestAnimationFrame(cuadro); }
+  }
+  return { salva, limpia: () => { v = []; } };
+})();
+</script>
+<script>
+/* La partida. */
+(() => {
+  const $ = (s) => document.querySelector(s), lee = (k, d) => { try { const v = localStorage.getItem('vacas.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, guarda = (k, v) => { try { localStorage.setItem('vacas.' + k, JSON.stringify(v)); } catch (e) {} };
+  const TODOS = NIVELES.grupos.flatMap((g) => g.niveles), { VACA } = Textos, V = Motor.V, R = Motor.R, ANDA = 420;
+  let hechos = lee('hechos', {}); if (!hechos || typeof hechos !== 'object') hechos = {};
+  let J = null; /* {nivel, n, m, hist:[estados], clave, idx, titulo, fin, pistas, elige, tab} */
+  let anim = null, luz = -1, mira = -1, demo = null;
+  const msg = (t, clase) => { const m = $('#msg'); m.innerHTML = '<span>' + t + '</span>'; m.className = 'msg ' + (clase || ''); };
+  const est = () => J.hist[J.hist.length - 1], pasos = () => J.hist.length - 1, dist = (s) => { const i = J.m.id.get(s); return i === undefined ? -1 : J.m.d[i]; };
+
+  const hoy = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  function carga(nivel, clave, idx, titulo) {
+    const n = Motor.lee(nivel); J = { nivel, n, m: Motor.mapa(n), hist: [n.ini], clave, idx, titulo, fin: false, pistas: 0, elige: -1, perdido: 0 };
+    anim = null; luz = mira = -1; J.tab = Escena.monta($('#prado'), n, (q) => Textos.cartel(q), tocaCasilla); etiquetas(); $('#gana').hidden = true; $('#mandos').hidden = false; $('#nombre').textContent = titulo;
+    msg(nivel.nota || 'Elige qué vaca se mueve. Su cartel decide por dónde sale.'); ajusta(); botones(); marca(); pinta();
+  }
+  function cargaNivel(i) { i = Math.max(0, Math.min(TODOS.length - 1, i)); guarda('ultimo', i); carga(TODOS[i], 'n' + (i + 1), i, (i + 1) + '. ' + TODOS[i].nombre); history.replaceState(null, '', '?n=' + (i + 1)); }
+  function cargaDia() { const d = hoy(), i = d % NIVELES.extra.length; carga(NIVELES.extra[i], 'd' + d, -1, 'El prado del día'); history.replaceState(null, '', '?dia'); }
+  function cargaAzar() { let i = Math.floor(Math.random() * NIVELES.extra.length); if (J && J.nivel === NIVELES.extra[i]) i = (i + 1) % NIVELES.extra.length; carga(NIVELES.extra[i], 'x' + i, -1, 'Prado al azar'); history.replaceState(null, '', '?a=' + i); }
+
+  const cuantos = (k) => (k === 1 ? '1 movimiento' : k + ' movimientos');
+  function senales(n, e) {
+    const l = []; if (n.usa.noc) l.push(e.noc ? ['🌙 Es de noche', '#c3ccff'] : ['☀️ Es de día', '#fff0a0']); if (n.usa.rev) l.push(e.rev ? ['🙃 Del revés: el SÍ va por el rojo', '#ffc0cf'] : ['🙂 El SÍ va por el verde', '#c6f5cf']);
+    if (n.usa.cen) l.push(['🔔 ' + (e.cen ? 'Lo lleva ' + VACA[e.cen - 1] : 'No lo lleva nadie'), '#ffe2b0']); if (n.usa.ult) l.push(['🐾 Última: ' + (e.ult ? VACA[e.ult - 1] : 'ninguna aún'), '#d9f0ff']); return l.map(([t, c]) => '<span style="--c:' + c + '">' + t + '</span>').join('');
+  }
+  function etiquetas() { const e = Motor.abre(J.n, est()); J.tab.casillas.forEach((b, p) => { const hay = [0, 1].filter((k) => e.p[k] === p).map((k) => VACA[k]); if (J.n.q[p] !== Motor.T.X) J.tab.texto(p, 'Cartel ' + J.n.num[p] + ', flores ' + Textos.FLOR[J.n.f[p]] + ': ' + Textos.cartel(J.n.q[p]) + (hay.length ? ' Aquí está ' + hay.join(' y ') + '.' : '')); }); }
+  function marca() {
+    $('#cuenta').textContent = cuantos(pasos()); $('#senales').innerHTML = senales(J.n, Motor.abre(J.n, est()));
+    $('#bDes').disabled = J.fin || !pasos(); $('#bRep').disabled = J.fin || !pasos(); $('#bPista').disabled = J.fin;
+    for (const b of document.querySelectorAll('#niveles [data-i]')) { const i = +b.dataset.i, e = hechos['n' + (i + 1)] || 0; b.className = 'px ' + (e ? 'ok ' : '') + (i === J.idx ? 'act' : ''); b.setAttribute('data-e', '★'.repeat(e)); }
+    $('#bDia').classList.toggle('act', J.clave[0] === 'd');
+  }
+  /* dos botones: las vacas o, en el cartel de elegir, los dos caminos */
+  function botones() {
+    const c = $('#vacas'); c.innerHTML = '';
+    if (J.elige >= 0) for (const [v, t, cl] of [[V, 'Por el verde', 'vv'], [R, 'Por el rojo', 'rr']]) { const b = document.createElement('button'); b.className = 'px ' + cl; b.id = cl; b.textContent = t; b.onclick = () => mueve(J.elige, v); c.append(b); }
+    else for (const k of [0, 1]) { const b = document.createElement('button'); b.className = 'px'; b.id = 'b' + k; b.append(Escena.cara(k), document.createTextNode('Mover a ' + VACA[k])); b.onclick = () => mueve(k); b.onmouseenter = () => { luz = k; }; b.onmouseleave = () => { luz = -1; }; c.append(b); }
+  }
+  function tocaCasilla(p, lado) {
+    if (!J || J.fin) return; const e = Motor.abre(J.n, est());
+    if (J.elige >= 0) { const yo = e.p[J.elige]; if (p === J.n.v[yo]) return mueve(J.elige, V); if (p === J.n.r[yo]) return mueve(J.elige, R); }
+    const aqui = [0, 1].filter((k) => e.p[k] === p); if (aqui.length === 2) return mueve(lado); if (aqui.length) return mueve(aqui[0]);
+    mira = p; setTimeout(() => { if (mira === p) mira = -1; }, 1600); Sonido.suena('toque'); msg(Textos.ficha(J.n, p, e.rev), 'ficha');
+  }
+
+  function mueve(k, elige) {
+    if (!J || J.fin) return; const n = J.n, s = est(), e = Motor.abre(n, s), q = n.q[e.p[k]];
+    if (q === Motor.T.E && !elige) { J.elige = k; botones(); msg('<b>' + VACA[k] + '</b> puede salir por donde quieras. ¿Verde o rojo?'); Sonido.suena('toque'); return; }
+    if (J.elige >= 0) { J.elige = -1; botones(); }
+    const t = Motor.mueve(n, s, k, elige || 0); if (t < 0) return; const f = Motor.abre(n, t); J.hist.push(t); mira = -1; anim = { t0: performance.now(), de: e, a: f };
+    const r = Motor.responde(n, e, k, 0), id = Motor.TIPOS[q]; Sonido.suena(id === 'N' ? (f.noc ? 'noche' : 'dia') : id === 'R' ? 'vuelta' : id === 'C' ? 'cencerro' : id === 'S' ? 'cambio' : r === 1 ? 'si' : r === 0 ? 'no' : 'paso');
+    msg(q === Motor.T.E ? '<b class="v' + k + '">' + VACA[k] + '</b> sale por el ' + (elige === V ? 'verde.' : 'rojo.') : Textos.cuenta(n, s, k)); if (Motor.gana(n, t)) gana(); else if (dist(t) < 0) sinSalida(); else J.perdido = 0; etiquetas(); marca(); pinta();
+  }
+  /* desde aquí ya no se llega: se avisa al tercer movimiento perdido, y se dice hasta dónde volver */
+  function sinSalida() {
+    J.perdido++; if (J.perdido !== 3) return; let b = pasos(); while (b > 0 && dist(J.hist[b]) < 0) b--; const quien = J; setTimeout(() => { if (J !== quien || J.fin || J.perdido < 3) return;
+      msg('😵 Desde aquí ya no se llega al establo. <button class="px" id="mVol">Volver al movimiento ' + b + '</button>', 'mal'); Sonido.suena('fallo'); $('#mVol').onclick = () => { J.hist.length = b + 1; J.perdido = 0; anim = null; Sonido.para(); Sonido.suena('toque'); msg('Aquí todavía se podía llegar. Prueba otra cosa.'); etiquetas(); marca(); pinta(); }; }, 900);
+  }
+  function deshace() { if (!J || J.fin) return; if (J.elige >= 0) { J.elige = -1; botones(); return msg('Elige qué vaca se mueve.'); } if (!pasos()) return; J.hist.pop(); J.perdido = Math.max(0, J.perdido - 1); if (dist(est()) >= 0) J.perdido = 0; anim = null; Sonido.suena('toque'); msg('Movimiento deshecho.'); etiquetas(); marca(); pinta(); }
+  function repite() { if (!J || J.fin || !pasos()) return; J.hist = [J.n.ini]; J.perdido = 0; J.elige = -1; botones(); anim = null; Sonido.suena('toque'); msg('Desde el principio.'); etiquetas(); marca(); pinta(); }
+
+  /* ---------- pistas: primero hacia dónde ir, después paso a paso ---------- */
+  function camino(s) { const o = []; while (!Motor.gana(J.n, s)) { const j = Motor.siguiente(J.n, J.m, s); o.push({ s, ...j }); s = Motor.mueve(J.n, s, j.k, j.elige); } return o; }
+  function pista() {
+    if (!J || J.fin) return; J.pistas++; const n = J.n, s = est(); if (dist(s) < 0) return msg('💡 Desde aquí ya no se llega. Deshaz unos cuantos movimientos.', 'pista');
+    const c = camino(s), u = c[c.length - 1], e = Motor.abre(n, u.s), p = e.p[u.k], o = e.p[1 - u.k];
+    if (J.pistas === 1) return msg('💡 Piensa hacia atrás: se puede entrar en el establo desde el cartel ' + n.num[p] + ', por el ' + (n.v[p] === n.x ? (n.q[p] >= Motor.T.N && n.q[p] <= Motor.T.C ? 'azul' : 'verde') : 'rojo') + '.', 'pista');
+    if (J.pistas === 2 && c.length > 2) return msg('💡 Para entrar, una vaca tiene que estar en el ' + n.num[p] + ' y la otra puede estar en el ' + n.num[o] + '.', 'pista');
+    const j = c[0]; luz = j.k; const l = j.k; setTimeout(() => { if (luz === l) luz = -1; }, 2600); msg('💡 Ahora mueve a <b>' + VACA[j.k] + '</b>' + (j.elige ? ', por el ' + (j.elige === V ? 'verde' : 'rojo') : '') + '. Quedan ' + cuantos(c.length) + ' por el camino más corto.', 'pista');
+  }
+
+  /* ---------- victoria ---------- */
+  function gana() {
+    J.fin = true; const k = pasos(), par = J.nivel.par; let e = k <= par ? 3 : k <= Math.ceil(par * 1.4) ? 2 : 1; if (J.pistas) e = Math.min(e, 2);
+    hechos[J.clave] = Math.max(hechos[J.clave] || 0, e); guarda('hechos', hechos); const final = J, sig = J.idx >= 0 && J.idx < TODOS.length - 1;
+    setTimeout(() => { if (J !== final || !J.fin) return; Sonido.suena('gana'); Papelillos.salva(1); setTimeout(() => { if (J === final) Papelillos.salva(.6); }, 900); $('#mandos').hidden = true; const g = $('#gana'), f = Motor.abre(J.n, est()), w = f.p[0] === J.n.x ? 0 : 1; g.hidden = false;
+      g.innerHTML = '<h3>¡Al establo!</h3><p class="estrellas">' + '★'.repeat(e) + '<i>' + '★'.repeat(3 - e) + '</i></p><p>' + VACA[w] + ' ha llegado en ' + cuantos(k) + '. ' + (k <= par ? 'No se puede con menos.' : 'Se puede con menos.') + (J.pistas ? ' <span class="est">Con pistas, dos estrellas como mucho.</span>' : '') + '</p><div class="bot">' + (sig ? '<button class="px" id="gSig">Siguiente prado</button>' : '<button class="px" id="gAzar">Otro al azar</button>') + '<button class="px" id="gRep">Repetir</button></div>';
+      if (sig) $('#gSig').onclick = () => cargaNivel(J.idx + 1); else $('#gAzar').onclick = cargaAzar; $('#gRep').onclick = () => carga(J.nivel, J.clave, J.idx, J.titulo); g.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, ANDA + 250);
+  }
+
+  /* ---------- dibujo ---------- */
+  function vista(n, e, an, ahora, extra) {
+    const k = an ? Math.min(1, (ahora - an.t0) / ANDA) : 1, de = an ? an.de : e, u = k < .5 ? de : e;
+    return { t: ahora, noche: u.noc, reves: u.rev, cencerro: u.cen, mira: extra.mira, vacas: [0, 1].map((i) => ({ de: de.p[i], a: e.p[i], k: de.p[i] === e.p[i] ? 1 : k, luz: extra.luz === i, salta: k >= 1 && e.p[i] === n.x ? Math.abs(Math.round(Math.sin(ahora / 170) * 6)) : 0 })) };
+  }
+  function pinta(ahora = performance.now()) { if (J) J.tab.pinta(vista(J.n, Motor.abre(J.n, est()), anim, ahora, { luz: J.elige >= 0 ? J.elige : luz, mira })); }
+  function ajusta() {
+    if (!J) return; const p = $('#prado'), m = J.tab.m, hueco = $('.marco').parentElement.clientWidth - 8, ancho = innerWidth >= 900, tumbado = !ancho && innerWidth > innerHeight, tope = ancho ? innerHeight - 90 : tumbado ? Math.max(300, innerHeight - 30) : 9999;
+    const w = Math.floor(Math.min(tumbado ? hueco * .6 : hueco, ancho ? 520 : 460, Math.max(300, tope * m.W / m.H), J.n.w === 2 ? 330 : 999)); p.style.width = w + 'px'; p.style.setProperty('--u', (w / m.W).toFixed(3));
+    const d = $('#ejemplo'); if (demo && d.clientWidth) d.style.setProperty('--u', (d.clientWidth / demo.tab.m.W).toFixed(3));
+  }
+  addEventListener('resize', ajusta);
+
+  /* ---------- «Cómo se juega»: un prado de muestra ---------- */
+  function montaDemo() {
+    const nv = NIVELES.ejemplo, n = Motor.lee(nv), sol = Motor.resuelve(n); demo = { n, sol, i: 0, s: n.ini, an: null, tab: Escena.monta($('#ejemplo'), n, (q) => Textos.cartel(q)) }; demo.tab.casillas.forEach((b) => { b.tabIndex = -1; b.style.pointerEvents = 'none'; });
+    const ini = 'Lola es la blanca y Canela, la marrón. Fíjate en el cartel que pisa cada una.'; $('#cuento').innerHTML = ini;
+    $('#bPaso').onclick = () => { const d = demo; if (d.i >= d.sol.length) { d.i = 0; d.s = n.ini; d.an = null; $('#cuento').innerHTML = ini; $('#bPaso').textContent = 'Siguiente ▶'; return; }
+      const j = d.sol[d.i++], de = d.s; d.s = Motor.mueve(n, de, j.k, j.elige); d.an = { t0: performance.now(), de: Motor.abre(n, de), a: Motor.abre(n, d.s) }; const fin = d.i >= d.sol.length, r = Motor.responde(n, Motor.abre(n, de), j.k, 0); Sonido.suena(r ? 'si' : 'no');
+      $('#cuento').innerHTML = 'Movemos a <b>' + VACA[j.k] + '</b>. ' + Textos.porque(n, Motor.abre(n, de), j.k) + ': ' + (r ? '<b>SÍ</b>, sale por el verde.' : '<b>NO</b>, sale por el rojo.') + (fin ? ' <b>¡Y entra en el establo!</b>' : ''); $('#bPaso').textContent = fin ? 'Otra vez' : 'Siguiente ▶'; };
+  }
+  function pintaDemo(a) { const d = demo; if (d.an && a - d.an.t0 > ANDA) d.an = null; d.tab.pinta(vista(d.n, Motor.abre(d.n, d.s), d.an, a, { luz: -1, mira: -1 })); }
+
+  /* ---------- lista de prados ---------- */
+  function montaNiveles() {
+    let i = 0; $('#niveles').innerHTML = '<div class="grupos">' + NIVELES.grupos.map((g) => '<div class="grupo" style="--c:' + g.fondo + ';--k:' + g.tono + '"><h3>' + g.nombre + ' <small>' + g.lema + '</small></h3><div>' + g.niveles.map(() => '<button class="px" data-i="' + i + '">' + (++i) + '</button>').join('') + '</div></div>').join('') + '</div><div class="extra"><button class="px" id="bDia">📅 El prado del día</button><button class="px" id="bAzar">🎲 Prado al azar</button></div>';
+    $('#niveles').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i !== undefined) cargaNivel(+b.dataset.i); else if (b.id === 'bDia') cargaDia(); else cargaAzar(); scrollTo({ top: 0, behavior: 'smooth' }); };
+  }
+
+  /* ---------- mandos ---------- */
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('summary, #como'))) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, va = (i) => { e.preventDefault(); if (J && J.elige >= 0) mueve(J.elige, i ? R : V); else mueve(i); };
+    if (k === '1' || k === 'l' || k === 'ArrowLeft') va(0); else if (k === '2' || k === 'c' || k === 'ArrowRight') va(1); else if (k === 'z' || k === 'Backspace') { e.preventDefault(); deshace(); } else if (k === 'r') repite(); else if (k === 'h') pista();
+  });
+  $('#bDes').onclick = deshace; $('#bRep').onclick = repite; $('#bPista').onclick = pista;
+  let mudo = !!lee('mudo', false); const son = () => { $('#bSon').textContent = mudo ? '🔇' : '🔊'; $('#bSon').setAttribute('aria-label', mudo ? 'Activar el sonido' : 'Quitar el sonido'); Sonido.silencia(mudo); };
+  $('#bSon').onclick = () => { mudo = !mudo; guarda('mudo', mudo); son(); if (!mudo) Sonido.suena('toque'); };
+  $('#bAyuda').onclick = () => { const c = $('#como'); c.open = true; ajusta(); c.scrollIntoView({ behavior: 'smooth' }); }; $('#como').addEventListener('toggle', ajusta);
+  $('#bJugar').onclick = () => { $('#como').open = false; scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  $('#titulo').innerHTML = 'El laberinto de las vacas'.split(' ').map((p, i) => '<span>' + [...p].map((l, j) => '<b style="color:' + ['#ff4d8d', '#ffb300', '#19b36b', '#18bfd0', '#3f74ff', '#a855f7'][(i * 2 + j) % 6] + '">' + l + '</b>').join('') + '</span>').join('');
+  montaNiveles(); montaDemo(); son();
+  const q = new URLSearchParams(location.search);
+  if (q.has('dia')) cargaDia(); else if (q.has('a') && NIVELES.extra[+q.get('a')]) carga(NIVELES.extra[+q.get('a')], 'x' + +q.get('a'), -1, 'Prado al azar');
+  else cargaNivel(q.has('n') ? (+q.get('n') || 1) - 1 : lee('ultimo', 0) || 0);
+  let ultimo = 0; (function cuadro(a) { if (anim && a - anim.t0 > ANDA) anim = null; if (anim || (demo.an && $('#como').open) || a - ultimo > 55) { ultimo = a; pinta(a); if ($('#como').open) pintaDemo(a); } requestAnimationFrame(cuadro); })(performance.now());
+  window.__vacas = { get estado() { const e = Motor.abre(J.n, est()); return { pasos: pasos(), fin: J.fin, clave: J.clave, p: e.p, noc: e.noc, rev: e.rev, cen: e.cen, meta: J.n.x, dist: dist(est()) }; }, get nivel() { return J.nivel; }, get sol() { return camino(J.n.ini); }, carga: cargaNivel, total: TODOS.length };
+})();
+</script>
+</body>
+</html>
